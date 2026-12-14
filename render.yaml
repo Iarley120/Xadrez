@@ -1,0 +1,33 @@
+# ============================================================================
+# Render Blueprint — deploy 24/7 com UM clique (frontend + API + Stockfish)
+#
+# Como usar:
+#   1. Suba este projeto para um repositório no GitHub.
+#   2. Em https://render.com -> New -> Blueprint -> conecte o repositório.
+#   3. Clique em "Apply". O Render lê este arquivo e cria tudo sozinho.
+#
+# O serviço serve o site em "/" e a API em "/api/*" na MESMA URL.
+# ============================================================================
+services:
+  - type: web
+    name: xadrez-mestre-ai
+    runtime: node
+    plan: free
+    region: virginia
+    branch: main
+    autoDeploy: true
+    buildCommand: npm ci && bash scripts/install-stockfish.sh
+    startCommand: node server.js
+    healthCheckPath: /api/status
+    envVars:
+      - key: STOCKFISH_PATH
+        value: ./stockfish/stockfish
+      - key: STOCKFISH_VERSION
+        value: sf_19
+      # Free tier tem CPU/RAM limitados: 1 thread e 64 MB de hash.
+      - key: STOCKFISH_THREADS
+        value: "1"
+      - key: STOCKFISH_HASH
+        value: "64"
+      - key: NODE_VERSION
+        value: "20.18.0"

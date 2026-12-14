@@ -1,0 +1,10 @@
+node_modules
+npm-debug.log*
+*.log
+.git
+.gitignore
+cloudflared.exe
+stockfish/*.exe
+stockfish/stockfish-windows-*
+.DS_Store
+Thumbs.db

@@ -1,0 +1,21 @@
+COLOQUE O EXECUTÁVEL OFICIAL DO STOCKFISH NESTA PASTA.
+
+Windows:
+  - Baixe em https://stockfishchess.org/download/ (ou releases oficiais no GitHub).
+  - Extraia e renomeie o executável para: stockfish.exe
+  - Caminho final esperado:
+      Xadrez\stockfish\stockfish.exe
+
+Linux/macOS:
+  - Deixe o binário chamado "stockfish" nesta pasta e dê permissão:
+      chmod +x stockfish
+
+Opcional:
+  - Coloque o arquivo de rede neural (.nnue) ao lado do executável.
+  - Ou defina a variável de ambiente STOCKFISH_PATH com o caminho completo.
+
+Depois rode na pasta Xadrez:
+  npm install
+  npm start
+
+E abra http://127.0.0.1:3000/

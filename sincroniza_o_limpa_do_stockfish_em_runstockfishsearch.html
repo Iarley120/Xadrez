@@ -1,0 +1,2551 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Xadrez Mestre AI — Assistente Tático Hardcore</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chess.js para regras oficiais do xadrez -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #090b10;
+            color: #f1f5f9;
+            overflow-x: hidden;
+        }
+        .font-mono-code {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Tabuleiro 8x8 Responsivo */
+        .board-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 560px;
+            aspect-ratio: 1 / 1;
+            user-select: none;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.85), 0 0 30px rgba(16, 185, 129, 0.12);
+        }
+
+        .chess-grid {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            grid-template-rows: repeat(8, 1fr);
+            width: 100%;
+            height: 100%;
+            border-radius: 0.75rem;
+            overflow: hidden;
+            border: 3px solid #1e293b;
+        }
+
+        /* Temas do tabuleiro: Cinza escuro (padrão), Verde e creme (Lichess), Madeira */
+        .theme-slate .sq-light {
+            background-color: #cbd5e1;
+            color: #1e293b;
+        }
+        .theme-slate .sq-dark {
+            background-color: #334155;
+            color: #cbd5e1;
+        }
+
+        .theme-lichess .sq-light {
+            background-color: #f0d9b5;
+            color: #769656;
+        }
+        .theme-lichess .sq-dark {
+            background-color: #769656;
+            color: #f0d9b5;
+        }
+
+        .theme-wood .sq-light {
+            background-color: #e8c396;
+            color: #6b3e1e;
+        }
+        .theme-wood .sq-dark {
+            background-color: #9c663a;
+            color: #f5deb3;
+        }
+
+        /* Destaques */
+        .sq-selected {
+            background-color: rgba(234, 179, 8, 0.65) !important;
+            box-shadow: inset 0 0 0 3px #facc15;
+        }
+        .sq-last-move {
+            background-color: rgba(56, 189, 248, 0.42) !important;
+        }
+        .sq-best-from {
+            box-shadow: inset 0 0 0 4px #10b981, inset 0 0 18px rgba(16, 185, 129, 0.55) !important;
+        }
+        .sq-best-to {
+            background-color: rgba(16, 185, 129, 0.48) !important;
+            box-shadow: inset 0 0 0 4px #34d399, inset 0 0 22px rgba(16, 185, 129, 0.75) !important;
+        }
+        .sq-check {
+            background: radial-gradient(circle, rgba(239, 68, 68, 0.92) 0%, rgba(185, 28, 28, 0.75) 70%, transparent 100%) !important;
+        }
+        .sq-opponent-piece-hint {
+            box-shadow: inset 0 0 0 2px rgba(245, 158, 11, 0.6);
+        }
+
+        /* Indicadores de lance legal */
+        .legal-dot {
+            width: 28%;
+            height: 28%;
+            border-radius: 9999px;
+            background-color: rgba(15, 23, 42, 0.48);
+            pointer-events: none;
+        }
+        .legal-capture {
+            width: 84%;
+            height: 84%;
+            border-radius: 9999px;
+            border: 5px solid rgba(239, 68, 68, 0.72);
+            pointer-events: none;
+        }
+
+        /* Peças Staunton (Cburnett) e Unicode (~85% da casa, centralizadas) */
+        .piece-img {
+            width: 85%;
+            height: 85%;
+            object-fit: contain;
+            cursor: grab;
+            transition: transform 0.14s cubic-bezier(0.2, 0.8, 0.2, 1);
+            filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.45));
+            z-index: 10;
+            pointer-events: auto;
+        }
+        .piece-img:hover {
+            transform: scale(1.08);
+        }
+        .piece-img:active {
+            cursor: grabbing;
+        }
+
+        .piece-unicode {
+            font-size: clamp(1.65rem, 5.2vw, 3.15rem);
+            line-height: 1;
+            cursor: grab;
+            transition: transform 0.14s cubic-bezier(0.2, 0.8, 0.2, 1);
+            filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.5));
+            z-index: 10;
+            pointer-events: auto;
+        }
+        .piece-unicode-w {
+            color: #ffffff;
+            text-shadow: 0 0 2px #090b10, 0 2px 4px rgba(0, 0, 0, 0.75);
+        }
+        .piece-unicode-b {
+            color: #0f172a;
+            text-shadow: 0 0 2px #f8fafc, 0 2px 4px rgba(0, 0, 0, 0.45);
+        }
+        .piece-unicode:hover {
+            transform: scale(1.08);
+        }
+
+        #arrow-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 20;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 0.95; }
+            50% { opacity: 0.65; }
+        }
+        .animate-arrow {
+            animation: pulseGlow 1.8s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#090b10] text-slate-100">
+
+    <!-- Barra Superior -->
+    <header class="border-b border-slate-800/80 bg-[#0d111a]/90 backdrop-blur-md sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+                    <i class="fa-solid fa-chess-knight text-xl text-white"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <h1 class="font-extrabold text-lg sm:text-xl tracking-tight text-white">XADREZ MESTRE <span class="text-emerald-400">AI</span></h1>
+                        <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-rose-500/20 text-rose-400 border border-rose-500/30 rounded-full">Modo Hardcore</span>
+                        <span id="active-engine-badge" class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-sky-500/20 text-sky-300 border border-sky-500/40 rounded-full">Motor Próprio</span>
+                    </div>
+                    <p class="text-xs text-slate-400 hidden sm:block">Motor Tático de Alta Precisão • Registre o lance do inimigo e vença</p>
+                </div>
+            </div>
+
+            <!-- Controles Rápidos -->
+            <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+                <div class="flex items-center gap-1.5 bg-slate-900 px-2.5 py-1 rounded-xl border border-slate-800 flex-wrap">
+                    <label for="engine-mode" class="text-[11px] text-slate-400 font-medium">Motor:</label>
+                    <select id="engine-mode" onchange="onEngineModeChange()" class="bg-slate-950 border border-slate-700 text-xs font-bold text-slate-200 rounded-lg px-2 py-1 focus:outline-none focus:border-emerald-500">
+                        <option value="own" selected>Motor Próprio</option>
+                        <option value="stockfish">Stockfish</option>
+                    </select>
+                    <label for="engine-time-limit" class="text-[11px] text-slate-400 font-medium ml-1">Tempo:</label>
+                    <select id="engine-time-limit" onchange="triggerEngineAnalysis()" class="bg-slate-950 border border-slate-700 text-xs font-bold text-slate-200 rounded-lg px-2 py-1 focus:outline-none focus:border-emerald-500">
+                        <option value="1000">1 s</option>
+                        <option value="3000" selected>3 s</option>
+                        <option value="5000">5 s</option>
+                        <option value="10000">10 s</option>
+                        <option value="15000">15 s</option>
+                        <option value="30000">30 s</option>
+                    </select>
+                </div>
+
+                <div class="flex items-center gap-1.5 bg-slate-900 px-2.5 py-1 rounded-xl border border-slate-800 flex-wrap">
+                    <label for="piece-style" class="text-[11px] text-slate-400 font-medium">Peças:</label>
+                    <select id="piece-style" onchange="onPieceStyleChange()" class="bg-slate-950 border border-slate-700 text-xs font-bold text-slate-200 rounded-lg px-2 py-1 focus:outline-none focus:border-emerald-500">
+                        <option value="cburnett" selected>Clássico (Staunton)</option>
+                        <option value="unicode">Unicode</option>
+                    </select>
+                    <label for="board-theme" class="text-[11px] text-slate-400 font-medium ml-1">Tabuleiro:</label>
+                    <select id="board-theme" onchange="onBoardThemeChange()" class="bg-slate-950 border border-slate-700 text-xs font-bold text-slate-200 rounded-lg px-2 py-1 focus:outline-none focus:border-emerald-500">
+                        <option value="slate" selected>Cinza Escuro</option>
+                        <option value="lichess">Verde e Creme</option>
+                        <option value="wood">Madeira</option>
+                    </select>
+                </div>
+
+                <div class="flex items-center bg-slate-900 p-1 rounded-xl border border-slate-800">
+                    <button id="btn-play-white" onclick="setPlayerColor('w')" class="px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all bg-emerald-600 text-white shadow">
+                        <i class="fa-solid fa-chess-king"></i>
+                        <span>Sou Brancas</span>
+                    </button>
+                    <button id="btn-play-black" onclick="setPlayerColor('b')" class="px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all text-slate-400 hover:text-white">
+                        <i class="fa-regular fa-chess-king"></i>
+                        <span>Sou Pretas</span>
+                    </button>
+                </div>
+
+                <button id="btn-sound" onclick="toggleSound()" title="Alternar Efeitos Sonoros" class="w-9 h-9 rounded-xl bg-slate-900 border border-slate-800 hover:border-slate-700 flex items-center justify-center text-slate-300 transition">
+                    <i id="icon-sound" class="fa-solid fa-volume-high"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Aviso de ambiente / conectividade -->
+    <div id="env-notice-banner" class="hidden max-w-7xl w-full mx-auto px-3 sm:px-6 pt-3">
+        <div class="rounded-xl bg-amber-950/60 border border-amber-500/40 px-4 py-2.5 text-xs text-amber-200 flex items-center justify-between gap-3">
+            <span id="env-notice-text">Aviso de ambiente</span>
+            <button onclick="document.getElementById('env-notice-banner').classList.add('hidden')" class="text-amber-300 hover:text-white font-bold">✕</button>
+        </div>
+    </div>
+
+    <!-- Conteúdo Principal -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Coluna Esquerda: Banner + Avaliação + Tabuleiro -->
+        <div class="lg:col-span-7 flex flex-col items-center">
+
+            <!-- Banner Dinâmico de Turno -->
+            <div id="dynamic-turn-banner" class="w-full max-w-[590px] mb-3 rounded-2xl border p-3.5 transition-all duration-300 shadow-lg bg-emerald-950/60 border-emerald-500/50">
+                <div class="flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div id="banner-icon-box" class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 shrink-0 text-lg">
+                            <i class="fa-solid fa-bullseye"></i>
+                        </div>
+                        <div>
+                            <div id="banner-title" class="text-xs sm:text-sm font-extrabold uppercase tracking-wide text-emerald-300">
+                                🎯 SUA VEZ! A IA calculou o melhor golpe para você vencer:
+                            </div>
+                            <div id="banner-subtitle" class="text-xs text-slate-200 mt-0.5">
+                                Siga a seta verde no tabuleiro ou clique em "Aplicar".
+                            </div>
+                        </div>
+                    </div>
+                    <button id="banner-quick-apply" onclick="applyRecommendedMove()" class="shrink-0 px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs shadow-md transition active:scale-95">
+                        ✅ Aplicar
+                    </button>
+                </div>
+            </div>
+
+            <!-- Status Superior (Oponente) -->
+            <div class="w-full max-w-[560px] flex items-center justify-between mb-2 px-1">
+                <div class="flex items-center gap-2.5">
+                    <div id="opponent-avatar" class="w-8 h-8 rounded-lg bg-slate-800 border border-slate-700 flex items-center justify-center text-slate-300">
+                        <i class="fa-solid fa-user-secret"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span id="opponent-label" class="text-sm font-bold text-slate-200">Oponente (Pretas)</span>
+                            <span id="turn-badge-opponent" class="hidden px-2 py-0.5 text-[11px] font-bold bg-amber-500/20 text-amber-400 border border-amber-500/40 rounded-md animate-pulse">
+                                Vez do Oponente — Mova a peça dele!
+                            </span>
+                        </div>
+                        <div id="captured-by-opponent" class="flex items-center gap-0.5 h-6 text-xs text-slate-400"></div>
+                    </div>
+                </div>
+                <div id="material-diff-top" class="text-xs font-mono-code font-bold text-slate-400"></div>
+            </div>
+
+            <!-- Container do Tabuleiro + Barra de Avaliação -->
+            <div class="w-full max-w-[590px] flex items-stretch gap-2.5 justify-center">
+                <div class="w-6 sm:w-7 rounded-xl bg-slate-900 border border-slate-800 overflow-hidden flex flex-col relative shadow-inner" title="Avaliação da Posição">
+                    <div id="eval-bar-black" class="bg-slate-950 transition-all duration-500 ease-out flex items-start justify-center pt-1.5" style="height: 50%;">
+                        <span id="eval-text-top" class="text-[9px] font-mono-code font-bold text-slate-300">0.0</span>
+                    </div>
+                    <div id="eval-bar-white" class="bg-slate-200 transition-all duration-500 ease-out flex items-end justify-center pb-1.5 flex-1">
+                        <span id="eval-text-bottom" class="text-[9px] font-mono-code font-bold text-slate-900">0.0</span>
+                    </div>
+                </div>
+
+                <div class="board-wrapper theme-slate" id="board-container">
+                    <div id="chess-board" class="chess-grid"></div>
+                    <svg id="arrow-overlay" viewBox="0 0 800 800" preserveAspectRatio="none"></svg>
+                </div>
+            </div>
+
+            <!-- Status Inferior (Você) -->
+            <div class="w-full max-w-[560px] flex items-center justify-between mt-2.5 px-1">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400">
+                        <i class="fa-solid fa-crown"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span id="player-label" class="text-sm font-bold text-white">Você (Brancas)</span>
+                            <span id="turn-badge-player" class="px-2 py-0.5 text-[11px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 rounded-md">
+                                Sua Vez — Siga a Seta Verde!
+                            </span>
+                        </div>
+                        <div id="captured-by-player" class="flex items-center gap-0.5 h-6 text-xs text-slate-400"></div>
+                    </div>
+                </div>
+                <div id="material-diff-bottom" class="text-xs font-mono-code font-bold text-emerald-400"></div>
+            </div>
+
+            <!-- Ferramentas Abaixo do Tabuleiro -->
+            <div class="w-full max-w-[560px] grid grid-cols-2 sm:grid-cols-4 gap-2 mt-4">
+                <button onclick="undoLastMove()" class="py-2.5 px-3 rounded-xl bg-amber-950/50 hover:bg-amber-900/60 border border-amber-500/40 text-xs font-bold text-amber-200 flex items-center justify-center gap-2 transition active:scale-95">
+                    <i class="fa-solid fa-rotate-left text-amber-400"></i>
+                    <span>↩️ Desfazer Lance</span>
+                </button>
+                <button onclick="flipBoardManual()" class="py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-semibold text-slate-200 flex items-center justify-center gap-2 transition active:scale-95">
+                    <i class="fa-solid fa-retweet text-sky-400"></i>
+                    <span>Girar Tabuleiro</span>
+                </button>
+                <button onclick="openFenModal()" class="py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-semibold text-slate-200 flex items-center justify-center gap-2 transition active:scale-95">
+                    <i class="fa-solid fa-paste text-purple-400"></i>
+                    <span>Importar FEN</span>
+                </button>
+                <button onclick="resetGame()" class="py-2.5 px-3 rounded-xl bg-rose-950/50 hover:bg-rose-900/60 border border-rose-800/50 text-xs font-semibold text-rose-300 flex items-center justify-center gap-2 transition active:scale-95">
+                    <i class="fa-solid fa-arrows-rotate"></i>
+                    <span>🔄 Nova Partida</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Coluna Direita: Painel Tático & Grande Mestre -->
+        <div class="lg:col-span-5 flex flex-col gap-4">
+
+            <div class="rounded-2xl bg-[#111622] border border-slate-800 p-4 sm:p-5 shadow-xl relative overflow-hidden">
+                <div class="flex items-center justify-between mb-3 gap-2 flex-wrap">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+                        <h2 class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">Ordem Tática do Mestre</h2>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <label for="engine-depth" class="text-[11px] text-slate-400 font-medium">Prof. Máx:</label>
+                        <select id="engine-depth" onchange="triggerEngineAnalysis()" class="bg-slate-900 border border-slate-700 text-xs font-bold text-slate-200 rounded-lg px-2 py-1 focus:outline-none focus:border-emerald-500">
+                            <option value="4">Prof. 4</option>
+                            <option value="6">Prof. 6</option>
+                            <option value="8" selected>Prof. 8 (Mestre)</option>
+                            <option value="12">Prof. 12 (Profundo)</option>
+                        </select>
+                        <button id="btn-stop-engine" onclick="stopEngineSearch()" disabled class="px-2.5 py-1 rounded-lg bg-rose-950/60 hover:bg-rose-900/70 disabled:opacity-40 disabled:pointer-events-none border border-rose-500/40 text-xs font-bold text-rose-200 flex items-center gap-1 transition">
+                            <i class="fa-solid fa-stop"></i>
+                            <span>Parar</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Caixa de Destaque do Melhor Lance -->
+                <div id="recommendation-box" class="rounded-xl bg-gradient-to-br from-emerald-950/70 via-slate-900 to-slate-900 border border-emerald-500/40 p-4 mb-3">
+                    <div class="flex items-start justify-between gap-3">
+                        <div>
+                            <div class="flex items-center gap-2 mb-1 flex-wrap">
+                                <p id="action-subtitle" class="text-xs font-medium text-emerald-300/90">Melhor jogada calculada:</p>
+                                <span id="tactical-tag" class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                                    Controle do centro
+                                </span>
+                            </div>
+                            <div id="best-move-headline" class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">
+                                Peão de e2 para e4
+                            </div>
+                            <p id="best-move-detail" class="text-xs text-slate-300 mt-1.5 leading-relaxed">
+                                Domina o centro imediatamente e libera diagonais para a Dama e o Bispo.
+                            </p>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <span id="best-move-san" class="inline-block px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-mono-code font-extrabold text-base shadow-lg shadow-emerald-500/20">
+                                e4
+                            </span>
+                            <div id="eval-badge" class="mt-1.5 text-xs font-mono-code font-bold text-emerald-400">
+                                +0.35
+                            </div>
+                        </div>
+                    </div>
+
+                    <button id="btn-apply-best" onclick="applyRecommendedMove()" class="mt-4 w-full py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20 transition active:scale-[0.98]">
+                        <span>✅ Fiz essa jogada (Aplicar lance da IA)</span>
+                    </button>
+                </div>
+
+                <!-- Relatório Grande Mestre (5 Pontos) -->
+                <div id="gm-analyst-report" class="rounded-xl bg-slate-950/90 border border-slate-800 p-3.5 mb-3 space-y-2 text-xs">
+                    <div class="flex items-center justify-between border-b border-slate-800/80 pb-2 gap-2">
+                        <span class="font-extrabold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+                            <i class="fa-solid fa-chess-queen"></i> Relatório Grande Mestre
+                        </span>
+                        <span id="gm-opening-name" class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-[10px] font-bold text-sky-300 truncate">
+                            Abertura Aberta
+                        </span>
+                    </div>
+                    <div class="space-y-1.5 leading-relaxed text-slate-300">
+                        <div><strong class="text-emerald-400">1. Melhor lance:</strong> <span id="gm-1-best" class="font-mono-code font-bold text-white">e4</span></div>
+                        <div><strong class="text-sky-400">2. Alternativas:</strong> <span id="gm-2-alts" class="font-mono-code text-slate-200">d4 (+0.30)</span></div>
+                        <div><strong class="text-purple-400">3. Por quê:</strong> <span id="gm-3-why">Domina o centro e acelera o desenvolvimento das peças.</span></div>
+                        <div><strong class="text-rose-400">4. Cuidado:</strong> <span id="gm-4-watch">O adversário pode responder com ...e5 ou ...c5.</span></div>
+                        <div><strong class="text-amber-300">5. Plano (2-3 lances):</strong> <span id="gm-5-plan">e4 → e5 → Nf3</span></div>
+                    </div>
+                </div>
+
+                <!-- Alerta Vez do Oponente -->
+                <div id="opponent-turn-alert" class="hidden rounded-xl bg-amber-950/50 border border-amber-500/50 p-4 mb-3">
+                    <div class="flex items-start gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0 mt-0.5">
+                            <i class="fa-solid fa-hand-pointer text-lg"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xs font-extrabold text-amber-300 uppercase tracking-wide">⚠️ Vez do Oponente — Registre o Lance Dele!</h3>
+                            <p class="text-xs text-slate-200 mt-1 leading-relaxed">
+                                Clique ou arraste <strong>diretamente no tabuleiro</strong> a peça que seu adversário moveu. Assim que você soltar a peça dele, eu calculo imediatamente o golpe perfeito para você!
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Barra de Cálculo -->
+                <div id="engine-thinking" class="hidden mb-3">
+                    <div class="flex items-center justify-between text-[11px] text-emerald-400 font-semibold mb-1">
+                        <span><i class="fa-solid fa-microchip fa-spin mr-1.5"></i>Calculando variantes táticas...</span>
+                        <span id="nodes-searched" class="font-mono-code">0 nós • 0 nós/s</span>
+                    </div>
+                    <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                        <div class="h-full bg-emerald-500 w-2/3 animate-pulse rounded-full"></div>
+                    </div>
+                </div>
+
+                <!-- Linha Principal Esperada -->
+                <div class="bg-slate-900/90 rounded-xl p-3 border border-slate-800/90">
+                    <div class="flex items-center justify-between mb-1 gap-2 flex-wrap">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                            <i class="fa-solid fa-diagram-project text-sky-400 mr-1"></i> Sequência Esperada (Linha Principal)
+                        </span>
+                        <span id="calc-time" class="text-[10px] font-mono-code text-slate-400">Prof. 0 • 0 nós/s • 0 ms</span>
+                    </div>
+                    <div id="pv-line" class="text-xs font-mono-code text-slate-200 leading-relaxed break-words">
+                        e4 → e5 → Nf3
+                    </div>
+                </div>
+            </div>
+
+            <!-- Top 3 -->
+            <div class="rounded-2xl bg-[#111622] border border-slate-800 p-4 shadow-lg">
+                <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-3 flex items-center justify-between">
+                    <span><i class="fa-solid fa-ranking-star text-amber-400 mr-1.5"></i>Top 3 Melhores Lances</span>
+                    <span class="text-[10px] font-normal text-cyan-400">Seta Verde = #1 • Seta Ciano = #2</span>
+                </h3>
+                <div id="top-moves-list" class="space-y-2"></div>
+            </div>
+
+            <!-- Histórico -->
+            <div class="rounded-2xl bg-[#111622] border border-slate-800 p-4 shadow-lg flex-1 flex flex-col min-h-[180px] max-h-[260px]">
+                <div class="flex items-center justify-between mb-2">
+                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">
+                        <i class="fa-solid fa-list-ol text-slate-400 mr-1.5"></i>Histórico da Partida
+                    </h3>
+                    <button onclick="copyPGN()" class="text-[11px] text-emerald-400 hover:text-emerald-300 font-semibold flex items-center gap-1">
+                        <i class="fa-regular fa-copy"></i> Copiar PGN
+                    </button>
+                </div>
+                <div id="move-history" class="flex-1 overflow-y-auto bg-slate-950/70 rounded-xl border border-slate-800/80 p-2 font-mono-code text-xs space-y-1">
+                    <div class="text-slate-500 text-center py-6 italic">Nenhum lance registrado ainda.</div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal Promoção -->
+    <div id="promotion-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl p-5 max-w-xs w-full text-center shadow-2xl">
+            <h3 class="text-base font-extrabold text-white mb-1">Promoção de Peão!</h3>
+            <p class="text-xs text-slate-400 mb-4">Escolha para qual peça deseja promover:</p>
+            <div class="grid grid-cols-4 gap-2" id="promotion-choices"></div>
+        </div>
+    </div>
+
+    <!-- Modal Importar FEN -->
+    <div id="fen-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl p-5 max-w-md w-full shadow-2xl">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="text-base font-extrabold text-white">Importar Posição (FEN)</h3>
+                <button onclick="closeFenModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <p class="text-xs text-slate-400 mb-3">Cole uma string FEN válida para analisar qualquer posição instantaneamente:</p>
+            <input id="fen-input" type="text" placeholder="rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-xs font-mono-code text-slate-200 focus:outline-none focus:border-emerald-500 mb-4">
+            <div class="flex justify-end gap-2">
+                <button onclick="closeFenModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-xs font-semibold text-slate-300 hover:bg-slate-700">Cancelar</button>
+                <button onclick="loadFenPosition()" class="px-4 py-2 rounded-xl bg-emerald-600 text-xs font-bold text-white hover:bg-emerald-500">Carregar Posição</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast-box" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 border border-emerald-500/50 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 text-xs font-semibold">
+            <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400 text-base"></i>
+            <span id="toast-msg">Mensagem</span>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * XADREZ MESTRE AI - ASSISTENTE TÁTICO HARDCORE (PASSO 1: STOCKFISH NO MÁXIMO)
+         * ============================================================================
+         */
+
+        const game = new Chess();
+
+        let playerColor = 'w';
+        let boardOrientation = 'w';
+        let selectedSquare = null;
+        let legalMovesForSelected = [];
+        let pendingPromotion = null;
+        let currentBestMove = null;
+        let secondBestMove = null;
+        let previewMove = null;
+        let soundEnabled = true;
+        let isCalculating = false;
+
+        let pieceStyle = 'cburnett'; // 'cburnett' | 'unicode'
+        let boardTheme = 'slate';   // 'slate' | 'lichess' | 'wood'
+
+        // 12 peças Staunton (Cburnett) oficiais do Wikimedia Commons + Unicode fallback
+        const PIECE_ASSETS = {
+            wK: { src: 'https://upload.wikimedia.org/wikipedia/commons/4/42/Chess_klt45.svg', unicode: '♔' },
+            wQ: { src: 'https://upload.wikimedia.org/wikipedia/commons/1/15/Chess_qlt45.svg', unicode: '♕' },
+            wR: { src: 'https://upload.wikimedia.org/wikipedia/commons/7/72/Chess_rlt45.svg', unicode: '♖' },
+            wB: { src: 'https://upload.wikimedia.org/wikipedia/commons/b/b1/Chess_blt45.svg', unicode: '♗' },
+            wN: { src: 'https://upload.wikimedia.org/wikipedia/commons/7/70/Chess_nlt45.svg', unicode: '♘' },
+            wP: { src: 'https://upload.wikimedia.org/wikipedia/commons/4/45/Chess_plt45.svg', unicode: '♙' },
+            bK: { src: 'https://upload.wikimedia.org/wikipedia/commons/f/f0/Chess_kdt45.svg', unicode: '♚' },
+            bQ: { src: 'https://upload.wikimedia.org/wikipedia/commons/4/47/Chess_qdt45.svg', unicode: '♛' },
+            bR: { src: 'https://upload.wikimedia.org/wikipedia/commons/f/ff/Chess_rdt45.svg', unicode: '♜' },
+            bB: { src: 'https://upload.wikimedia.org/wikipedia/commons/9/98/Chess_bdt45.svg', unicode: '♝' },
+            bN: { src: 'https://upload.wikimedia.org/wikipedia/commons/e/ef/Chess_ndt45.svg', unicode: '♞' },
+            bP: { src: 'https://upload.wikimedia.org/wikipedia/commons/c/c7/Chess_pdt45.svg', unicode: '♟' }
+        };
+
+        function renderPieceMarkup(color, type, sizeClass = '') {
+            const key = `${color}${type.toUpperCase()}`;
+            const asset = PIECE_ASSETS[key] || { src: '', unicode: '♙' };
+            const toneClass = color === 'w' ? 'piece-unicode-w' : 'piece-unicode-b';
+
+            if (pieceStyle === 'unicode') {
+                return `<span class="piece-unicode ${toneClass} ${sizeClass} inline-flex items-center justify-center select-none">${asset.unicode}</span>`;
+            }
+
+            const fallbackCall = `this.style.display='none'; if(this.nextElementSibling){this.nextElementSibling.style.display='inline-flex';}`;
+            return `
+                <img src="${asset.src}" alt="${key}" loading="lazy" onerror="${fallbackCall}" class="piece-img ${sizeClass} select-none" />
+                <span style="display:none;" class="piece-unicode ${toneClass} ${sizeClass} items-center justify-center select-none">${asset.unicode}</span>
+            `;
+        }
+
+        function onPieceStyleChange() {
+            const sel = document.getElementById('piece-style');
+            pieceStyle = sel ? sel.value : 'cburnett';
+            renderBoard();
+            showToast(pieceStyle === 'unicode' ? 'Estilo Unicode ativado' : 'Estilo Clássico (Staunton) ativado');
+        }
+
+        function onBoardThemeChange() {
+            const sel = document.getElementById('board-theme');
+            boardTheme = sel ? sel.value : 'slate';
+            const container = document.getElementById('board-container');
+            if (container) {
+                container.classList.remove('theme-slate', 'theme-lichess', 'theme-wood');
+                container.classList.add(`theme-${boardTheme}`);
+            }
+            renderBoard();
+        }
+
+        function checkEnvironmentNotices() {
+            const banner = document.getElementById('env-notice-banner');
+            const textEl = document.getElementById('env-notice-text');
+            if (!banner || !textEl) return;
+
+            const isFileProtocol = window.location.protocol === 'file:';
+            const isOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
+
+            if (isFileProtocol || isOffline) {
+                const reasons = [];
+                if (isFileProtocol) reasons.push('arquivo aberto via file://');
+                if (isOffline) reasons.push('sem conexão com a internet');
+                textEl.textContent = `Aviso (${reasons.join(' • ')}): O Motor Próprio funciona localmente. Para o Stockfish original, rode o backend (npm start) e abra http://127.0.0.1:3000. Stockfish, fontes ou SVGs externos podem exigir internet/servidor HTTP e cairão automaticamente em contingência local.`;
+                banner.classList.remove('hidden');
+            }
+        }
+
+        const GM_OPENING_BOOK = {
+            'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -': [
+                { san: 'e4', opening: 'Abertura Aberta (1.e4)', tag: 'Controle Central', reason: '1.e4 domina o centro imediatamente e abre linhas rápidas para Bispo e Dama.' },
+                { san: 'd4', opening: 'Abertura Peão da Dama', tag: 'Pressão Posicional', reason: '1.d4 garante espaço estável no centro e flexibilidade tática.' }
+            ],
+            'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq -': [
+                { san: 'c5', opening: 'Defesa Siciliana', tag: 'Contra-Ataque Letal', reason: 'A Siciliana desequilibra o jogo e cria chances concretas de vitória de Pretas.' },
+                { san: 'e5', opening: 'Jogo Aberto (1.e4 e5)', tag: 'Simetria Clássica', reason: 'Contesta o centro diretamente e prepara desenvolvimento sólido.' }
+            ],
+            'rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq -': [
+                { san: 'Nf6', opening: 'Defesa Índia', tag: 'Hipermoderna', reason: 'Impede 2.e4 imediato e mantém opções flexíveis contra 1.d4.' },
+                { san: 'd5', opening: 'Gambito da Dama Recusado', tag: 'Centro Sólido', reason: 'Firma presença central sólida e apoia o desenvolvimento das peças.' }
+            ],
+            'rnbqkbnr/pp1ppppp/8/2p5/4P3/8/PPPP1PPP/RNBQKBNR w KQkq -': [
+                { san: 'Nf3', opening: 'Defesa Siciliana Aberta', tag: 'Ataque Central', reason: 'Prepara d4 e desenvolve o Cavalo para casa natural.' }
+            ],
+            'r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq -': [
+                { san: 'Bb5', opening: 'Ruy Lopez (Espanhola)', tag: 'Pressão Máxima', reason: 'Pressiona a defesa de e5 e prepara roque curto rápido.' },
+                { san: 'Bc4', opening: 'Abertura Italiana', tag: 'Ataque em f7', reason: 'Desenvolve o Bispo visando o ponto sensível f7.' }
+            ],
+            'rnbqkbnr/ppp1pppp/8/3p4/3P4/8/PPP1PPPP/RNBQKBNR w KQkq -': [
+                { san: 'c4', opening: 'Gambito da Dama', tag: 'Domínio Espacial', reason: 'Ataca o peão d5 e pressiona o centro das Pretas.' }
+            ]
+        };
+
+        const PIECE_NAMES_PT = {
+            p: 'Peão',
+            n: 'Cavalo',
+            b: 'Bispo',
+            r: 'Torre',
+            q: 'Dama',
+            k: 'Rei'
+        };
+
+        const PIECE_VALUES = { p: 100, n: 320, b: 335, r: 500, q: 950, k: 20000 };
+        const MATE_SCORE = 100000;
+        const MATE_THRESHOLD = 90000;
+
+        let audioCtx = null;
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                if (!audioCtx) {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    audioCtx = new AudioContextClass();
+                }
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                const now = audioCtx.currentTime;
+                if (type === 'move') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(280, now);
+                    osc.frequency.exponentialRampToValueAtTime(140, now + 0.08);
+                    gain.gain.setValueAtTime(0.18, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+                    osc.start(now);
+                    osc.stop(now + 0.08);
+                } else if (type === 'capture') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(420, now);
+                    osc.frequency.exponentialRampToValueAtTime(90, now + 0.14);
+                    gain.gain.setValueAtTime(0.28, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.14);
+                    osc.start(now);
+                    osc.stop(now + 0.14);
+                } else if (type === 'check') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(520, now);
+                    osc.frequency.setValueAtTime(660, now + 0.09);
+                    gain.gain.setValueAtTime(0.22, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.22);
+                    osc.start(now);
+                    osc.stop(now + 0.22);
+                }
+            } catch (e) {}
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('icon-sound');
+            icon.className = soundEnabled ? 'fa-solid fa-volume-high' : 'fa-solid fa-volume-xmark text-slate-500';
+            showToast(soundEnabled ? 'Efeitos sonoros ativados' : 'Som silenciado');
+        }
+
+        function showToast(msg, isError = false) {
+            const box = document.getElementById('toast-box');
+            const icon = document.getElementById('toast-icon');
+            document.getElementById('toast-msg').textContent = msg;
+            icon.className = isError
+                ? 'fa-solid fa-triangle-exclamation text-rose-400 text-base'
+                : 'fa-solid fa-circle-check text-emerald-400 text-base';
+            box.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                box.classList.add('translate-y-20', 'opacity-0');
+            }, 2600);
+        }
+
+        /**
+         * ============================================================================
+         * PASSO 1: STOCKFISH NO MÁXIMO (UCI COMPLETO + MULTIPV 3 + FALLBACK FORTE)
+         * ============================================================================
+         */
+        let ownEngineWorker = null;
+        let activeSearchToken = 0;
+        let activeEngineLabel = 'Motor Próprio';
+
+        /**
+         * Backend Node.js/Express que executa o Stockfish original (C++) via UCI.
+         * Com o site aberto via file://, apontamos para o servidor local.
+         * Ideal: abrir http://127.0.0.1:3000 (same-origin, sem CORS).
+         */
+        const ENGINE_API_BASE = (typeof window.ENGINE_API_BASE === 'string')
+            ? window.ENGINE_API_BASE.replace(/\/$/, '')
+            : (window.location.protocol === 'file:' ? 'http://127.0.0.1:3000' : '');
+
+        let activeAbortController = null;
+        let stockfishServerOnline = false;
+        let stockfishServerName = null;
+
+
+        function setStopButtonState(running) {
+            const btn = document.getElementById('btn-stop-engine');
+            if (btn) btn.disabled = !running;
+        }
+
+        function updateActiveEngineBadge(label, isFallback = false) {
+            activeEngineLabel = label;
+            const badge = document.getElementById('active-engine-badge');
+            if (!badge) return;
+            badge.textContent = label;
+            badge.className = isFallback
+                ? 'px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/40 rounded-full'
+                : 'px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-sky-500/20 text-sky-300 border border-sky-500/40 rounded-full';
+        }
+
+        function checkStockfishServer() {
+            return fetch(`${ENGINE_API_BASE}/api/status`, { cache: 'no-store' })
+                .then(resp => {
+                    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+                    return resp.json();
+                })
+                .then(data => {
+                    stockfishServerOnline = !!data.pronto;
+                    stockfishServerName = (data.motor && data.motor !== 'indisponível') ? data.motor : null;
+                    return data;
+                })
+                .catch(() => {
+                    stockfishServerOnline = false;
+                    stockfishServerName = null;
+                    return { ok: false, pronto: false, erro: 'Servidor Stockfish inacessível.' };
+                });
+        }
+
+        function notifyNewGameToServer() {
+            const modeEl = document.getElementById('engine-mode');
+            if (!modeEl || modeEl.value !== 'stockfish') return;
+            fetch(`${ENGINE_API_BASE}/api/nova-partida`, { method: 'POST' }).catch(() => {});
+        }
+
+        function abortActiveServerSearch() {
+            if (!activeAbortController) return;
+            try { activeAbortController.abort(); } catch (e) {}
+            activeAbortController = null;
+        }
+
+        function requestServerStop() {
+            abortActiveServerSearch();
+            fetch(`${ENGINE_API_BASE}/api/parar`, { method: 'POST' }).catch(() => {});
+        }
+
+
+        function getOrCreateOwnWorker() {
+            if (ownEngineWorker) return ownEngineWorker;
+
+            const workerSource = `
+                importScripts('https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js');
+
+                const PIECE_VALUES = { p: 100, n: 320, b: 335, r: 500, q: 950, k: 20000 };
+                const MATE_SCORE = 100000;
+                const MATE_THRESHOLD = 90000;
+                const DELTA_MARGIN = 975;
+
+                const PST = {
+                    p: [
+                         0,   0,   0,   0,   0,   0,   0,   0,
+                        55,  55,  55,  60,  60,  55,  55,  55,
+                        15,  15,  25,  38,  38,  25,  15,  15,
+                         6,   6,  14,  30,  30,  14,   6,   6,
+                         0,   0,   4,  24,  24,   4,   0,   0,
+                         5,  -4,  -8,   2,   2,  -8,  -4,   5,
+                         5,  10,  10, -22, -22,  10,  10,   5,
+                         0,   0,   0,   0,   0,   0,   0,   0
+                    ],
+                    n: [
+                       -50, -40, -30, -30, -30, -30, -40, -50,
+                       -40, -20,   0,   5,   5,   0, -20, -40,
+                       -30,   5,  15,  20,  20,  15,   5, -30,
+                       -30,   5,  20,  25,  25,  20,   5, -30,
+                       -30,   5,  20,  25,  25,  20,   5, -30,
+                       -30,   5,  15,  20,  20,  15,   5, -30,
+                       -40, -20,   0,   5,   5,   0, -20, -40,
+                       -50, -40, -30, -30, -30, -30, -40, -50
+                    ],
+                    b: [
+                       -20, -10, -10, -10, -10, -10, -10, -20,
+                       -10,   5,   0,   0,   0,   0,   5, -10,
+                       -10,  10,  10,  12,  12,  10,  10, -10,
+                       -10,   0,  12,  15,  15,  12,   0, -10,
+                       -10,   5,   8,  15,  15,   8,   5, -10,
+                       -10,   0,  10,  12,  12,  10,   0, -10,
+                       -10,   5,   0,   0,   0,   0,   5, -10,
+                       -20, -10, -10, -10, -10, -10, -10, -20
+                    ],
+                    r: [
+                         0,   0,   0,   5,   5,   0,   0,   0,
+                        -5,   0,   0,   0,   0,   0,   0,  -5,
+                        -5,   0,   0,   0,   0,   0,   0,  -5,
+                        -5,   0,   0,   0,   0,   0,   0,  -5,
+                        -5,   0,   0,   0,   0,   0,   0,  -5,
+                        -5,   0,   0,   0,   0,   0,   0,  -5,
+                         5,  10,  10,  10,  10,  10,  10,   5,
+                         0,   0,   0,   5,   5,   0,   0,   0
+                    ],
+                    q: [
+                       -20, -10, -10,  -5,  -5, -10, -10, -20,
+                       -10,   0,   5,   0,   0,   0,   0, -10,
+                       -10,   5,   5,   5,   5,   5,   0, -10,
+                         0,   0,   5,   5,   5,   5,   0,  -5,
+                        -5,   0,   5,   5,   5,   5,   0,  -5,
+                       -10,   0,   5,   5,   5,   5,   0, -10,
+                       -10,   0,   0,   0,   0,   0,   0, -10,
+                       -20, -10, -10,  -5,  -5, -10, -10, -20
+                    ],
+                    k: [
+                       -30, -40, -40, -50, -50, -40, -40, -30,
+                       -30, -40, -40, -50, -50, -40, -40, -30,
+                       -30, -40, -40, -50, -50, -40, -40, -30,
+                       -30, -40, -40, -50, -50, -40, -40, -30,
+                       -20, -30, -30, -40, -40, -30, -30, -20,
+                       -10, -20, -20, -20, -20, -20, -20, -10,
+                        20,  20,   0,   0,   0,   0,  20,  20,
+                        20,  30,  10,   0,   0,  10,  30,  20
+                    ]
+                };
+
+                const Z64 = { pieces: {}, turnHi: 0x9e3779b9, turnLo: 0x85ebca6b, castleHi: [], castleLo: [], epHi: [], epLo: [] };
+                (function initZ64() {
+                    let s1 = 0x13579bdf >>> 0;
+                    let s2 = 0x2468ace0 >>> 0;
+                    const r1 = () => { s1 ^= s1 << 13; s1 ^= s1 >>> 17; s1 ^= s1 << 5; return s1 >>> 0; };
+                    const r2 = () => { s2 ^= s2 << 7;  s2 ^= s2 >>> 9;  s2 ^= s2 << 8; return s2 >>> 0; };
+                    for (const c of ['w', 'b']) {
+                        for (const t of ['p', 'n', 'b', 'r', 'q', 'k']) {
+                            Z64.pieces[c + t] = Array.from({ length: 64 }, () => [r1(), r2()]);
+                        }
+                    }
+                    for (let i = 0; i < 16; i++) { Z64.castleHi.push(r1()); Z64.castleLo.push(r2()); }
+                    for (let i = 0; i < 8; i++)  { Z64.epHi.push(r1());     Z64.epLo.push(r2()); }
+                })();
+
+                function hash64(chessObj) {
+                    const fenParts = chessObj.fen().split(' ');
+                    let hi = chessObj.turn() === 'w' ? Z64.turnHi : 0;
+                    let lo = chessObj.turn() === 'w' ? Z64.turnLo : 0;
+                    const board = chessObj.board();
+                    for (let r = 0; r < 8; r++) {
+                        for (let c = 0; c < 8; c++) {
+                            const p = board[r][c];
+                            if (p) {
+                                const pair = Z64.pieces[p.color + p.type][r * 8 + c];
+                                hi = (hi ^ pair[0]) >>> 0;
+                                lo = (lo ^ pair[1]) >>> 0;
+                            }
+                        }
+                    }
+                    let cMask = 0;
+                    const cStr = fenParts[2] || '-';
+                    if (cStr.includes('K')) cMask |= 1;
+                    if (cStr.includes('Q')) cMask |= 2;
+                    if (cStr.includes('k')) cMask |= 4;
+                    if (cStr.includes('q')) cMask |= 8;
+                    hi = (hi ^ Z64.castleHi[cMask]) >>> 0;
+                    lo = (lo ^ Z64.castleLo[cMask]) >>> 0;
+
+                    const epStr = fenParts[3] || '-';
+                    if (epStr !== '-' && epStr.length >= 2) {
+                        const fileIdx = epStr.charCodeAt(0) - 97;
+                        if (fileIdx >= 0 && fileIdx < 8) {
+                            hi = (hi ^ Z64.epHi[fileIdx]) >>> 0;
+                            lo = (lo ^ Z64.epLo[fileIdx]) >>> 0;
+                        }
+                    }
+                    return ((BigInt(hi) << 32n) | BigInt(lo)).toString(16);
+                }
+
+                function estimateSEE(move) {
+                    if (!move.captured) return 0;
+                    const victim = PIECE_VALUES[move.captured] || 100;
+                    const attacker = PIECE_VALUES[move.piece] || 100;
+                    let gain = victim - attacker;
+                    if (move.promotion) gain += (PIECE_VALUES[move.promotion] || 0) - PIECE_VALUES.p;
+                    return gain;
+                }
+
+                function evaluateBoard(chessObj, ply = 0) {
+                    if (chessObj.in_checkmate()) {
+                        return chessObj.turn() === 'w' ? -(MATE_SCORE - ply) : (MATE_SCORE - ply);
+                    }
+                    if (chessObj.in_draw() || chessObj.in_stalemate() || chessObj.in_threefold_repetition()) {
+                        return 0;
+                    }
+
+                    const board = chessObj.board();
+                    let totalEval = 0;
+                    let whiteBishops = 0;
+                    let blackBishops = 0;
+
+                    for (let r = 0; r < 8; r++) {
+                        for (let c = 0; c < 8; c++) {
+                            const piece = board[r][c];
+                            if (!piece) continue;
+
+                            const baseVal = PIECE_VALUES[piece.type];
+                            const pstIndex = piece.color === 'w' ? (r * 8 + c) : ((7 - r) * 8 + c);
+                            const posVal = PST[piece.type][pstIndex];
+
+                            if (piece.color === 'w') {
+                                totalEval += baseVal + posVal;
+                                if (piece.type === 'b') whiteBishops++;
+                            } else {
+                                totalEval -= (baseVal + posVal);
+                                if (piece.type === 'b') blackBishops++;
+                            }
+                        }
+                    }
+
+                    if (whiteBishops >= 2) totalEval += 35;
+                    if (blackBishops >= 2) totalEval -= 35;
+
+                    return totalEval;
+                }
+
+                const tt = new Map();
+                const killers = Array.from({ length: 40 }, () => [null, null]);
+                const historyTable = new Map();
+                let nodesCount = 0;
+                let stopFlag = false;
+                let deadlineMs = 0;
+
+                function shouldAbort() {
+                    if (stopFlag) return true;
+                    if (deadlineMs > 0 && performance.now() >= deadlineMs) return true;
+                    return false;
+                }
+
+                function recordHistory(move, depth) {
+                    const key = move.color + move.from + move.to;
+                    const prev = historyTable.get(key) || 0;
+                    historyTable.set(key, Math.min(10000, prev + depth * depth));
+                }
+
+                function orderMoves(moves, bestSan = null, ply = 0) {
+                    const kPair = killers[ply] || [null, null];
+                    return moves.sort((a, b) => {
+                        if (bestSan) {
+                            if (a.san === bestSan) return -1;
+                            if (b.san === bestSan) return 1;
+                        }
+                        const val = (m) => {
+                            if (m.captured) {
+                                return 10000 + estimateSEE(m) + (PIECE_VALUES[m.captured] * 10 - PIECE_VALUES[m.piece]);
+                            }
+                            if (m.promotion) return 9000 + (PIECE_VALUES[m.promotion] || 0);
+                            if (kPair[0] === m.san) return 8000;
+                            if (kPair[1] === m.san) return 7500;
+                            let s = historyTable.get(m.color + m.from + m.to) || 0;
+                            if (m.san.includes('+')) s += 250;
+                            return s;
+                        };
+                        return val(b) - val(a);
+                    });
+                }
+
+                function quiescence(chessObj, alpha, beta, isMaximizing, ply) {
+                    nodesCount++;
+                    if ((nodesCount & 1023) === 0 && shouldAbort()) {
+                        return evaluateBoard(chessObj, ply);
+                    }
+
+                    const standPat = evaluateBoard(chessObj, ply);
+                    if (Math.abs(standPat) >= MATE_THRESHOLD) return standPat;
+
+                    if (isMaximizing) {
+                        if (standPat >= beta) return beta;
+                        if (standPat > alpha) alpha = standPat;
+
+                        const caps = orderMoves(
+                            chessObj.moves({ verbose: true }).filter(m => m.captured || m.promotion),
+                            null,
+                            ply
+                        );
+
+                        for (let i = 0; i < caps.length; i++) {
+                            const m = caps[i];
+                            const capVal = (PIECE_VALUES[m.captured] || 0) + (m.promotion ? PIECE_VALUES[m.promotion] : 0);
+                            if (!m.san.includes('+') && standPat + capVal + DELTA_MARGIN < alpha) continue;
+
+                            chessObj.move(m);
+                            const score = quiescence(chessObj, alpha, beta, false, ply + 1);
+                            chessObj.undo();
+
+                            if (score >= beta) return beta;
+                            if (score > alpha) alpha = score;
+                            if (shouldAbort()) break;
+                        }
+                        return alpha;
+                    } else {
+                        if (standPat <= alpha) return alpha;
+                        if (standPat < beta) beta = standPat;
+
+                        const caps = orderMoves(
+                            chessObj.moves({ verbose: true }).filter(m => m.captured || m.promotion),
+                            null,
+                            ply
+                        );
+
+                        for (let i = 0; i < caps.length; i++) {
+                            const m = caps[i];
+                            const capVal = (PIECE_VALUES[m.captured] || 0) + (m.promotion ? PIECE_VALUES[m.promotion] : 0);
+                            if (!m.san.includes('+') && standPat - capVal - DELTA_MARGIN > beta) continue;
+
+                            chessObj.move(m);
+                            const score = quiescence(chessObj, alpha, beta, true, ply + 1);
+                            chessObj.undo();
+
+                            if (score <= alpha) return alpha;
+                            if (score < beta) beta = score;
+                            if (shouldAbort()) break;
+                        }
+                        return beta;
+                    }
+                }
+
+                function pvsSearch(chessObj, depth, alpha, beta, isMaximizing, ply, allowNull = true) {
+                    nodesCount++;
+                    if ((nodesCount & 1023) === 0 && shouldAbort()) {
+                        return evaluateBoard(chessObj, ply);
+                    }
+
+                    const inCheck = chessObj.in_check();
+                    if (inCheck) {
+                        depth += 1;
+                    }
+
+                    if (chessObj.game_over()) {
+                        return evaluateBoard(chessObj, ply);
+                    }
+
+                    if (depth <= 0) {
+                        return quiescence(chessObj, alpha, beta, isMaximizing, ply);
+                    }
+
+                    const key = hash64(chessObj);
+                    const cached = tt.get(key);
+                    if (cached && cached.depth >= depth) {
+                        if (cached.flag === 'EXACT') return cached.score;
+                        if (cached.flag === 'LOWER' && cached.score > alpha) alpha = cached.score;
+                        else if (cached.flag === 'UPPER' && cached.score < beta) beta = cached.score;
+                        if (alpha >= beta) return cached.score;
+                    }
+
+                    if (allowNull && !inCheck && depth >= 3 && Math.abs(beta) < MATE_THRESHOLD) {
+                        const fenParts = chessObj.fen().split(' ');
+                        if (/[NBRQnbrq]/.test(fenParts[0])) {
+                            const nullParts = fenParts.slice();
+                            nullParts[1] = chessObj.turn() === 'w' ? 'b' : 'w';
+                            nullParts[3] = '-';
+                            const nullChess = new Chess();
+                            if (nullChess.load(nullParts.join(' '))) {
+                                const R = depth >= 6 ? 3 : 2;
+                                const nullScore = pvsSearch(nullChess, depth - 1 - R, alpha, beta, isMaximizing, ply + 1, false);
+                                if (isMaximizing && nullScore >= beta) return beta;
+                                if (!isMaximizing && nullScore <= alpha) return alpha;
+                            }
+                        }
+                    }
+
+                    const moves = orderMoves(chessObj.moves({ verbose: true }), cached ? cached.bestMove : null, ply);
+                    const origAlpha = alpha;
+                    const origBeta = beta;
+                    let bestMoveSan = null;
+                    let bestScore = isMaximizing ? -Infinity : Infinity;
+
+                    for (let i = 0; i < moves.length; i++) {
+                        const m = moves[i];
+                        chessObj.move(m);
+
+                        let score;
+                        const isQuiet = !m.captured && !m.promotion && !m.san.includes('+') && !inCheck;
+                        const canLMR = depth >= 3 && i >= 3 && isQuiet;
+
+                        if (i === 0) {
+                            score = pvsSearch(chessObj, depth - 1, alpha, beta, !isMaximizing, ply + 1, true);
+                        } else {
+                            let searchDepth = depth - 1;
+                            if (canLMR) {
+                                const reduction = (depth >= 5 && i >= 7) ? 2 : 1;
+                                searchDepth = Math.max(1, depth - 1 - reduction);
+                            }
+
+                            if (isMaximizing) {
+                                score = pvsSearch(chessObj, searchDepth, alpha, alpha + 1, false, ply + 1, true);
+                                if (canLMR && score > alpha) {
+                                    score = pvsSearch(chessObj, depth - 1, alpha, alpha + 1, false, ply + 1, true);
+                                }
+                                if (score > alpha && score < beta) {
+                                    score = pvsSearch(chessObj, depth - 1, alpha, beta, false, ply + 1, true);
+                                }
+                            } else {
+                                score = pvsSearch(chessObj, searchDepth, beta - 1, beta, true, ply + 1, true);
+                                if (canLMR && score < beta) {
+                                    score = pvsSearch(chessObj, depth - 1, beta - 1, beta, true, ply + 1, true);
+                                }
+                                if (score < beta && score > alpha) {
+                                    score = pvsSearch(chessObj, depth - 1, alpha, beta, true, ply + 1, true);
+                                }
+                            }
+                        }
+
+                        chessObj.undo();
+                        if (shouldAbort()) break;
+
+                        if (isMaximizing) {
+                            if (score > bestScore) {
+                                bestScore = score;
+                                bestMoveSan = m.san;
+                            }
+                            if (score > alpha) alpha = score;
+                            if (beta <= alpha) {
+                                if (!m.captured && ply < 40) {
+                                    killers[ply][1] = killers[ply][0];
+                                    killers[ply][0] = m.san;
+                                    recordHistory(m, depth);
+                                }
+                                break;
+                            }
+                        } else {
+                            if (score < bestScore) {
+                                bestScore = score;
+                                bestMoveSan = m.san;
+                            }
+                            if (score < beta) beta = score;
+                            if (beta <= alpha) {
+                                if (!m.captured && ply < 40) {
+                                    killers[ply][1] = killers[ply][0];
+                                    killers[ply][0] = m.san;
+                                    recordHistory(m, depth);
+                                }
+                                break;
+                            }
+                        }
+                    }
+
+                    const existing = tt.get(key);
+                    if (!existing || existing.depth <= depth) {
+                        let flag = 'EXACT';
+                        if (bestScore <= origAlpha) flag = 'UPPER';
+                        else if (bestScore >= origBeta) flag = 'LOWER';
+                        if (tt.size > 250000) tt.clear();
+                        tt.set(key, { depth, score: bestScore, flag, bestMove: bestMoveSan });
+                    }
+
+                    return bestScore;
+                }
+
+                function extractPV(fen, maxLen = 6) {
+                    const pv = [];
+                    const temp = new Chess(fen);
+                    const seen = new Set();
+                    for (let i = 0; i < maxLen; i++) {
+                        const key = hash64(temp);
+                        if (seen.has(key)) break;
+                        seen.add(key);
+                        const entry = tt.get(key);
+                        if (!entry || !entry.bestMove) break;
+                        const mv = temp.move(entry.bestMove);
+                        if (!mv) break;
+                        pv.push(mv.san);
+                    }
+                    return pv;
+                }
+
+                self.onmessage = function (ev) {
+                    const msg = ev.data || {};
+                    if (msg.type === 'stop') {
+                        stopFlag = true;
+                        return;
+                    }
+                    if (msg.type === 'search') {
+                        stopFlag = false;
+                        nodesCount = 0;
+                        const startTime = performance.now();
+                        const timeLimitMs = Math.max(250, Number(msg.timeLimitMs) || 3000);
+                        deadlineMs = startTime + timeLimitMs;
+                        const maxDepth = Math.max(1, Number(msg.maxDepth) || 8);
+
+                        const rootChess = new Chess(msg.fen);
+                        const isMaximizing = rootChess.turn() === 'w';
+                        const rootMoves = rootChess.moves({ verbose: true });
+
+                        if (rootMoves.length === 0) {
+                            self.postMessage({
+                                type: 'result',
+                                token: msg.token,
+                                topMoves: [],
+                                completedDepth: 0,
+                                nodes: 0,
+                                nps: 0,
+                                elapsed: 0,
+                                stopped: false
+                            });
+                            return;
+                        }
+
+                        let entries = rootMoves.map(m => ({
+                            move: {
+                                from: m.from,
+                                to: m.to,
+                                promotion: m.promotion || null,
+                                san: m.san,
+                                piece: m.piece,
+                                captured: m.captured || null
+                            },
+                            score: isMaximizing ? -Infinity : Infinity,
+                            pv: [m.san]
+                        }));
+
+                        let lastCompletedEntries = entries.map(e => ({ ...e, pv: e.pv.slice() }));
+                        let completedDepth = 0;
+                        let prevBestScore = null;
+
+                        for (let d = 1; d <= maxDepth; d++) {
+                            if (d > 1 && shouldAbort()) break;
+
+                            entries.sort((a, b) => isMaximizing ? (b.score - a.score) : (a.score - b.score));
+                            let iterationAborted = false;
+
+                            const useAspiration = d >= 3 && prevBestScore !== null && Math.abs(prevBestScore) < MATE_THRESHOLD;
+                            const windowDelta = 45;
+
+                            for (let i = 0; i < entries.length; i++) {
+                                if (i > 0 && shouldAbort()) {
+                                    iterationAborted = true;
+                                    break;
+                                }
+
+                                const item = entries[i];
+                                rootChess.move(item.move);
+
+                                let score;
+                                if (useAspiration && i === 0) {
+                                    let alpha = prevBestScore - windowDelta;
+                                    let beta = prevBestScore + windowDelta;
+                                    score = pvsSearch(rootChess, d - 1, alpha, beta, !isMaximizing, 1, true);
+                                    if (!shouldAbort() && (score <= alpha || score >= beta)) {
+                                        score = pvsSearch(rootChess, d - 1, -Infinity, Infinity, !isMaximizing, 1, true);
+                                    }
+                                } else {
+                                    score = pvsSearch(rootChess, d - 1, -Infinity, Infinity, !isMaximizing, 1, true);
+                                }
+
+                                const subPV = extractPV(rootChess.fen(), 5);
+                                rootChess.undo();
+
+                                if (shouldAbort() && i > 0) {
+                                    iterationAborted = true;
+                                    break;
+                                }
+
+                                item.score = score;
+                                item.pv = [item.move.san, ...subPV];
+                            }
+
+                            if (!iterationAborted) {
+                                entries.sort((a, b) => isMaximizing ? (b.score - a.score) : (a.score - b.score));
+                                lastCompletedEntries = entries.map(e => ({ ...e, pv: e.pv.slice() }));
+                                completedDepth = d;
+                                prevBestScore = lastCompletedEntries[0].score;
+                            } else {
+                                break;
+                            }
+                        }
+
+                        const elapsed = Math.max(1, Math.round(performance.now() - startTime));
+                        const nps = Math.round((nodesCount * 1000) / elapsed);
+
+                        self.postMessage({
+                            type: 'result',
+                            token: msg.token,
+                            topMoves: lastCompletedEntries.slice(0, 3),
+                            completedDepth,
+                            nodes: nodesCount,
+                            nps,
+                            elapsed,
+                            stopped: stopFlag
+                        });
+                    }
+                };
+            `;
+
+            const blob = new Blob([workerSource], { type: 'application/javascript' });
+            const url = URL.createObjectURL(blob);
+            ownEngineWorker = new Worker(url);
+            URL.revokeObjectURL(url);
+            return ownEngineWorker;
+        }
+
+        function stopEngineSearch() {
+            activeSearchToken++;
+            if (ownEngineWorker) {
+                ownEngineWorker.postMessage({ type: 'stop' });
+            }
+            if (document.getElementById('engine-mode').value === 'stockfish') {
+                requestServerStop();
+            } else {
+                abortActiveServerSearch();
+            }
+            isCalculating = false;
+            setStopButtonState(false);
+            document.getElementById('engine-thinking').classList.add('hidden');
+            showToast('Cálculo interrompido pelo usuário');
+        }
+
+        async function onEngineModeChange() {
+            const mode = document.getElementById('engine-mode').value;
+
+            if (mode === 'stockfish') {
+                if (ownEngineWorker) {
+                    ownEngineWorker.postMessage({ type: 'stop' });
+                }
+                updateActiveEngineBadge('Stockfish (Conectando...)');
+                const status = await checkStockfishServer();
+
+                if (status.pronto) {
+                    stockfishServerOnline = true;
+                    updateActiveEngineBadge('Stockfish');
+                    showToast('Stockfish original conectado ao servidor!');
+                } else {
+                    updateActiveEngineBadge('Stockfish offline (Motor Próprio)', true);
+                    showToast(status.erro || 'Servidor Stockfish inacessível. Usando Motor Próprio.', true);
+                }
+            } else {
+                requestServerStop();
+                updateActiveEngineBadge('Motor Próprio');
+            }
+
+            triggerEngineAnalysis();
+        }
+
+
+        function uciMoveToEntry(fen, uciStr, scoreForWhite, pvSans) {
+            if (!uciStr || uciStr.length < 4) return null;
+            const from = uciStr.slice(0, 2);
+            const to = uciStr.slice(2, 4);
+            const promo = uciStr.length > 4 ? uciStr[4] : undefined;
+
+            const tempChess = new Chess(fen);
+            const legal = tempChess.moves({ verbose: true }).find(
+                m => m.from === from && m.to === to && (!promo || m.promotion === promo)
+            );
+            if (!legal) return null;
+
+            return {
+                move: {
+                    from: legal.from,
+                    to: legal.to,
+                    promotion: legal.promotion || null,
+                    san: legal.san,
+                    piece: legal.piece,
+                    captured: legal.captured || null
+                },
+                score: scoreForWhite,
+                pv: (pvSans && pvSans.length > 0) ? pvSans : [legal.san]
+            };
+        }
+
+        function convertPvUciToSan(fen, pvUciList) {
+            const pvChess = new Chess(fen);
+            const sanList = [];
+            for (const u of pvUciList) {
+                if (!u || u.length < 4) break;
+                const res = pvChess.move({
+                    from: u.slice(0, 2),
+                    to: u.slice(2, 4),
+                    promotion: u.length > 4 ? u[4] : 'q'
+                });
+                if (!res) break;
+                sanList.push(res.san);
+            }
+            return sanList;
+        }
+
+        function serverItemToEntry(fen, item) {
+            if (!item || !item.uci) return null;
+            const base = uciMoveToEntry(fen, item.uci, 0, null);
+            if (!base) return null;
+
+            let score = 0;
+            if (typeof item.mate === 'number') {
+                const distance = Math.max(1, Math.abs(item.mate) * 2 - 1);
+                score = item.mate > 0 ? (MATE_SCORE - distance) : -(MATE_SCORE - distance);
+            } else if (typeof item.scoreCp === 'number') {
+                score = item.scoreCp;
+            }
+
+            base.score = score;
+            base.pv = (Array.isArray(item.pvSan) && item.pvSan.length > 0)
+                ? item.pvSan
+                : ((Array.isArray(item.pv) && item.pv.length > 0)
+                    ? convertPvUciToSan(fen, item.pv)
+                    : [base.move.san]);
+            return base;
+        }
+
+        /**
+         * Chama POST /api/analisar no backend Node (Stockfish original).
+         * Em caso de falha, cai automaticamente no Motor Próprio local.
+         */
+        function runStockfishServerSearch(fen, timeLimitMs, maxDepth, token, onDone, onFallback) {
+            const startedAt = performance.now();
+
+            if (activeAbortController) {
+                try { activeAbortController.abort(); } catch (e) {}
+                activeAbortController = null;
+            }
+
+            const controller = new AbortController();
+            activeAbortController = controller;
+            let settled = false;
+
+            const fallback = (reason) => {
+                if (settled || token !== activeSearchToken) return;
+                settled = true;
+                if (activeAbortController === controller) activeAbortController = null;
+                updateActiveEngineBadge('Fallback (Motor Próprio)', true);
+                showToast(reason || 'Stockfish indisponível: usando Motor Próprio.', true);
+                onFallback();
+            };
+
+            fetch(`${ENGINE_API_BASE}/api/analisar`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    fen,
+                    tempoMs: timeLimitMs,
+                    profundidade: maxDepth
+                }),
+                signal: controller.signal
+            })
+                .then(async (resp) => {
+                    let data = {};
+                    try { data = await resp.json(); } catch (e) {}
+
+                    if (settled || token !== activeSearchToken) return;
+
+                    if (!resp.ok) {
+                        throw new Error(data.erro || `HTTP ${resp.status}`);
+                    }
+
+                    const topMoves = (Array.isArray(data.top3) ? data.top3 : [])
+                        .map(item => serverItemToEntry(fen, item))
+                        .filter(Boolean);
+
+                    if (topMoves.length === 0) {
+                        throw new Error(data.erro || 'O Stockfish não retornou lances válidos.');
+                    }
+
+                    settled = true;
+                    if (activeAbortController === controller) activeAbortController = null;
+                    stockfishServerOnline = true;
+                    if (data.motor) stockfishServerName = data.motor;
+
+                    const stats = data.estatisticas || {};
+                    updateActiveEngineBadge('Stockfish');
+                    onDone({
+                        topMoves,
+                        completedDepth: stats.profundidade || 1,
+                        nodes: stats.nos || 0,
+                        nps: stats.nosPorSegundo || 0,
+                        elapsed: stats.tempoGasto || Math.round(performance.now() - startedAt),
+                        stopped: !!data.parado
+                    });
+                })
+                .catch((err) => {
+                    if (err && err.name === 'AbortError') return;
+                    if (settled || token !== activeSearchToken) return;
+                    fallback(`Servidor Stockfish indisponível (${err.message}). Usando Motor Próprio.`);
+                });
+        }
+
+
+        function runOwnEngineWorkerSearch(fen, maxDepth, timeLimitMs, token, onDone) {
+            if (document.getElementById('engine-mode').value !== 'stockfish') {
+                updateActiveEngineBadge('Motor Próprio');
+            }
+            const worker = getOrCreateOwnWorker();
+            worker.onmessage = function (ev) {
+                const data = ev.data;
+                if (!data || data.type !== 'result' || data.token !== token) return;
+                onDone(data);
+            };
+            worker.postMessage({
+                type: 'search',
+                token,
+                fen,
+                maxDepth,
+                timeLimitMs
+            });
+        }
+
+        /**
+         * ============================================================================
+         * RENDERIZAÇÃO DO TABULEIRO E SETAS TÁTICAS
+         * ============================================================================
+         */
+        function renderBoard() {
+            const boardEl = document.getElementById('chess-board');
+            boardEl.innerHTML = '';
+
+            const boardState = game.board();
+            const history = game.history({ verbose: true });
+            const lastMove = history.length > 0 ? history[history.length - 1] : null;
+            const inCheck = game.in_check();
+            const currentTurn = game.turn();
+
+            const highlightMove = previewMove || (currentTurn === playerColor ? currentBestMove : null);
+            const isOpponentTurn = (currentTurn !== playerColor && !game.game_over());
+
+            for (let rIdx = 0; rIdx < 8; rIdx++) {
+                for (let cIdx = 0; cIdx < 8; cIdx++) {
+                    const rank = boardOrientation === 'w' ? rIdx : (7 - rIdx);
+                    const file = boardOrientation === 'w' ? cIdx : (7 - cIdx);
+
+                    const fileChar = String.fromCharCode(97 + file);
+                    const rankNum = 8 - rank;
+                    const sqName = `${fileChar}${rankNum}`;
+
+                    const isLight = (rank + file) % 2 === 0;
+                    const sqDiv = document.createElement('div');
+                    sqDiv.className = `relative flex items-center justify-center ${isLight ? 'sq-light' : 'sq-dark'} transition-colors duration-150`;
+                    sqDiv.dataset.square = sqName;
+
+                    if (lastMove && (lastMove.from === sqName || lastMove.to === sqName)) {
+                        sqDiv.classList.add('sq-last-move');
+                    }
+
+                    if (selectedSquare === sqName) {
+                        sqDiv.classList.add('sq-selected');
+                    }
+
+                    if (highlightMove) {
+                        if (highlightMove.from === sqName) sqDiv.classList.add('sq-best-from');
+                        if (highlightMove.to === sqName) sqDiv.classList.add('sq-best-to');
+                    }
+
+                    const piece = boardState[rank][file];
+                    if (inCheck && piece && piece.type === 'k' && piece.color === currentTurn) {
+                        sqDiv.classList.add('sq-check');
+                    }
+
+                    if (isOpponentTurn && piece && piece.color === currentTurn && !selectedSquare) {
+                        sqDiv.classList.add('sq-opponent-piece-hint');
+                    }
+
+                    if (cIdx === 0) {
+                        const rankLabel = document.createElement('span');
+                        rankLabel.className = 'absolute top-0.5 left-1 text-[10px] font-bold opacity-75 pointer-events-none';
+                        rankLabel.textContent = rankNum;
+                        sqDiv.appendChild(rankLabel);
+                    }
+                    if (rIdx === 7) {
+                        const fileLabel = document.createElement('span');
+                        fileLabel.className = 'absolute bottom-0.5 right-1 text-[10px] font-bold opacity-75 pointer-events-none';
+                        fileLabel.textContent = fileChar;
+                        sqDiv.appendChild(fileLabel);
+                    }
+
+                    if (piece) {
+                        const wrapper = document.createElement('div');
+                        wrapper.className = 'w-full h-full flex items-center justify-center';
+                        wrapper.draggable = true;
+                        wrapper.innerHTML = renderPieceMarkup(piece.color, piece.type);
+
+                        wrapper.addEventListener('dragstart', (e) => {
+                            e.dataTransfer.setData('text/plain', sqName);
+                            handleSquareClick(sqName, true);
+                        });
+
+                        sqDiv.appendChild(wrapper);
+                    }
+
+                    const legalTarget = legalMovesForSelected.find(m => m.to === sqName);
+                    if (legalTarget) {
+                        const indicator = document.createElement('div');
+                        indicator.className = legalTarget.captured ? 'legal-capture absolute' : 'legal-dot absolute';
+                        sqDiv.appendChild(indicator);
+                    }
+
+                    sqDiv.addEventListener('click', () => handleSquareClick(sqName));
+                    sqDiv.addEventListener('dragover', (e) => e.preventDefault());
+                    sqDiv.addEventListener('drop', (e) => {
+                        e.preventDefault();
+                        const fromSq = e.dataTransfer.getData('text/plain');
+                        if (fromSq && fromSq !== sqName) {
+                            attemptMove(fromSq, sqName);
+                        }
+                    });
+
+                    boardEl.appendChild(sqDiv);
+                }
+            }
+
+            drawTacticalArrows();
+            updateStatusHeaders();
+            updateMaterialAndCaptures();
+            updateMoveHistory();
+        }
+
+        function drawTacticalArrows() {
+            const svg = document.getElementById('arrow-overlay');
+            svg.innerHTML = `
+                <defs>
+                    <marker id="arrowhead-green" markerWidth="4.5" markerHeight="4.5" refX="2.8" refY="2.25" orient="auto">
+                        <polygon points="0 0, 4.5 2.25, 0 4.5" fill="#10b981" />
+                    </marker>
+                    <marker id="arrowhead-cyan" markerWidth="4" markerHeight="4" refX="2.5" refY="2" orient="auto">
+                        <polygon points="0 0, 4 2, 0 4" fill="#22d3ee" />
+                    </marker>
+                </defs>
+            `;
+
+            const isPlayerTurn = (game.turn() === playerColor);
+            const primaryMove = previewMove || (isPlayerTurn ? currentBestMove : null);
+            if (!primaryMove) return;
+
+            const getCoords = (sq) => {
+                const file = sq.charCodeAt(0) - 97;
+                const rank = 8 - parseInt(sq[1], 10);
+                const visCol = boardOrientation === 'w' ? file : (7 - file);
+                const visRow = boardOrientation === 'w' ? rank : (7 - rank);
+                return {
+                    x: visCol * 100 + 50,
+                    y: visRow * 100 + 50
+                };
+            };
+
+            const renderArrow = (move, color, width, isDashed, markerId, animated) => {
+                const start = getCoords(move.from);
+                const end = getCoords(move.to);
+                const dx = end.x - start.x;
+                const dy = end.y - start.y;
+                const len = Math.sqrt(dx * dx + dy * dy);
+                if (len === 0) return;
+                const trim = 22;
+                const endX = end.x - (dx / len) * trim;
+                const endY = end.y - (dy / len) * trim;
+
+                if (!isDashed) {
+                    const shadowLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                    shadowLine.setAttribute('x1', start.x);
+                    shadowLine.setAttribute('y1', start.y);
+                    shadowLine.setAttribute('x2', endX);
+                    shadowLine.setAttribute('y2', endY);
+                    shadowLine.setAttribute('stroke', 'rgba(0,0,0,0.45)');
+                    shadowLine.setAttribute('stroke-width', width + 6);
+                    shadowLine.setAttribute('stroke-linecap', 'round');
+                    svg.appendChild(shadowLine);
+                }
+
+                const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                line.setAttribute('x1', start.x);
+                line.setAttribute('y1', start.y);
+                line.setAttribute('x2', endX);
+                line.setAttribute('y2', endY);
+                line.setAttribute('stroke', color);
+                line.setAttribute('stroke-width', width);
+                line.setAttribute('stroke-linecap', 'round');
+                if (isDashed) {
+                    line.setAttribute('stroke-dasharray', '18, 14');
+                    line.setAttribute('opacity', '0.78');
+                }
+                line.setAttribute('marker-end', `url(#${markerId})`);
+                if (animated) line.setAttribute('class', 'animate-arrow');
+                svg.appendChild(line);
+            };
+
+            if (!previewMove && isPlayerTurn && secondBestMove) {
+                renderArrow(secondBestMove, '#22d3ee', 10, true, 'arrowhead-cyan', false);
+            }
+
+            renderArrow(primaryMove, '#10b981', 16, false, 'arrowhead-green', true);
+        }
+
+        /**
+         * ============================================================================
+         * INTERAÇÃO DO USUÁRIO NO TABULEIRO
+         * ============================================================================
+         */
+        function handleSquareClick(sqName, isDragStart = false) {
+            if (game.game_over()) return;
+
+            const piece = game.get(sqName);
+            const turn = game.turn();
+
+            if (selectedSquare && !isDragStart) {
+                const moveMatch = legalMovesForSelected.find(m => m.to === sqName);
+                if (moveMatch) {
+                    attemptMove(selectedSquare, sqName);
+                    return;
+                }
+            }
+
+            if (piece && piece.color === turn) {
+                selectedSquare = sqName;
+                legalMovesForSelected = game.moves({ square: sqName, verbose: true });
+                renderBoard();
+            } else {
+                selectedSquare = null;
+                legalMovesForSelected = [];
+                renderBoard();
+            }
+        }
+
+        function attemptMove(from, to) {
+            const moves = game.moves({ square: from, verbose: true });
+            const valid = moves.find(m => m.to === to);
+            if (!valid) {
+                selectedSquare = null;
+                legalMovesForSelected = [];
+                renderBoard();
+                return;
+            }
+
+            if (valid.flags.includes('p')) {
+                pendingPromotion = { from, to };
+                openPromotionModal(game.turn());
+                return;
+            }
+
+            executeMove({ from, to });
+        }
+
+        function executeMove(moveObj) {
+            const result = game.move(moveObj);
+            if (!result) return;
+
+            selectedSquare = null;
+            legalMovesForSelected = [];
+            previewMove = null;
+
+            if (game.in_check()) {
+                playSound('check');
+            } else if (result.captured) {
+                playSound('capture');
+            } else {
+                playSound('move');
+            }
+
+            renderBoard();
+            checkGameEndOrAnalyze();
+        }
+
+        function openPromotionModal(color) {
+            const modal = document.getElementById('promotion-modal');
+            const choicesDiv = document.getElementById('promotion-choices');
+            choicesDiv.innerHTML = '';
+
+            ['q', 'r', 'b', 'n'].forEach(pType => {
+                const btn = document.createElement('button');
+                btn.className = 'p-3 rounded-xl bg-slate-800 hover:bg-emerald-600/30 border border-slate-700 hover:border-emerald-500 flex items-center justify-center transition';
+                btn.innerHTML = `<div class="w-12 h-12 flex items-center justify-center">${renderPieceMarkup(color, pType, 'w-11 h-11')}</div>`;
+                btn.onclick = () => {
+                    modal.classList.add('hidden');
+                    if (pendingPromotion) {
+                        executeMove({ from: pendingPromotion.from, to: pendingPromotion.to, promotion: pType });
+                        pendingPromotion = null;
+                    }
+                };
+                choicesDiv.appendChild(btn);
+            });
+
+            modal.classList.remove('hidden');
+        }
+
+        /**
+         * ============================================================================
+         * ORQUESTRAÇÃO DA ENGINE, AVALIAÇÃO E RELATÓRIO GRANDE MESTRE
+         * ============================================================================
+         */
+        function checkGameEndOrAnalyze() {
+            if (game.game_over()) {
+                currentBestMove = null;
+                secondBestMove = null;
+                renderBoard();
+                displayGameOverState();
+                return;
+            }
+            triggerEngineAnalysis();
+        }
+
+        function isMoveStrictlyLegal(fen, moveItem) {
+            if (!moveItem || !moveItem.from || !moveItem.to) return false;
+            const testChess = new Chess(fen);
+            const legalList = testChess.moves({ verbose: true });
+            const match = legalList.find(
+                m => m.from === moveItem.from &&
+                     m.to === moveItem.to &&
+                     (!moveItem.promotion || m.promotion === moveItem.promotion)
+            );
+            return !!match;
+        }
+
+        function triggerEngineAnalysis() {
+            if (game.game_over()) return;
+
+            const isPlayerTurn = (game.turn() === playerColor);
+            const recBox = document.getElementById('recommendation-box');
+            const oppAlert = document.getElementById('opponent-turn-alert');
+            const thinkingBar = document.getElementById('engine-thinking');
+
+            if (isPlayerTurn) {
+                recBox.classList.remove('hidden');
+                oppAlert.classList.add('hidden');
+            } else {
+                recBox.classList.add('hidden');
+                oppAlert.classList.remove('hidden');
+            }
+
+            const token = ++activeSearchToken;
+            isCalculating = true;
+            setStopButtonState(true);
+            thinkingBar.classList.remove('hidden');
+
+            const fen = game.fen();
+            const maxDepth = parseInt(document.getElementById('engine-depth').value, 10) || 8;
+            const timeLimitMs = parseInt(document.getElementById('engine-time-limit').value, 10) || 3000;
+            const mode = document.getElementById('engine-mode').value;
+
+            const fenPrefix = fen.split(' ').slice(0, 4).join(' ');
+            const bookMoves = GM_OPENING_BOOK[fenPrefix] || null;
+
+            const finalizeSearchResult = (rawResult) => {
+                if (token !== activeSearchToken) return;
+                isCalculating = false;
+                setStopButtonState(false);
+                thinkingBar.classList.add('hidden');
+
+                let topMoves = Array.isArray(rawResult.topMoves) ? rawResult.topMoves.slice(0, 3) : [];
+                let bookEntry = null;
+
+                topMoves = topMoves.filter(item => item && item.move && isMoveStrictlyLegal(fen, item.move));
+
+                if (topMoves.length === 0) {
+                    const legalCheck = new Chess(fen);
+                    const fallbackLegal = legalCheck.moves({ verbose: true });
+                    if (fallbackLegal.length > 0) {
+                        const m = fallbackLegal[0];
+                        topMoves.push({
+                            move: {
+                                from: m.from,
+                                to: m.to,
+                                promotion: m.promotion || null,
+                                san: m.san,
+                                piece: m.piece,
+                                captured: m.captured || null
+                            },
+                            score: 0,
+                            pv: [m.san]
+                        });
+                    }
+                }
+
+                if (bookMoves && mode === 'own') {
+                    const matchedBook = topMoves.find(tm => bookMoves.some(bm => bm.san === tm.move.san));
+                    if (matchedBook) {
+                        bookEntry = bookMoves.find(bm => bm.san === matchedBook.move.san) || null;
+                    }
+                }
+
+                if (topMoves.length > 0) {
+                    const best = topMoves[0];
+                    currentBestMove = {
+                        from: best.move.from,
+                        to: best.move.to,
+                        promotion: best.move.promotion,
+                        san: best.move.san,
+                        piece: best.move.piece,
+                        captured: best.move.captured,
+                        score: best.score,
+                        pv: best.pv,
+                        bookInfo: bookEntry
+                    };
+
+                    if (topMoves.length > 1) {
+                        const sec = topMoves[1];
+                        secondBestMove = {
+                            from: sec.move.from,
+                            to: sec.move.to,
+                            promotion: sec.move.promotion,
+                            san: sec.move.san
+                        };
+                    } else {
+                        secondBestMove = null;
+                    }
+
+                    updateTacticalUI({
+                        topMoves,
+                        completedDepth: rawResult.completedDepth || 1,
+                        nodes: rawResult.nodes || 0,
+                        nps: rawResult.nps || 0,
+                        elapsed: rawResult.elapsed || 0,
+                        bookEntry
+                    });
+                    renderBoard();
+                }
+            };
+
+            if (mode === 'stockfish') {
+                runStockfishServerSearch(
+                    fen,
+                    timeLimitMs,
+                    maxDepth,
+                    token,
+                    finalizeSearchResult,
+                    () => runOwnEngineWorkerSearch(fen, maxDepth, timeLimitMs, token, finalizeSearchResult)
+                );
+            } else {
+                runOwnEngineWorkerSearch(fen, maxDepth, timeLimitMs, token, finalizeSearchResult);
+            }
+        }
+
+        function formatScore(scoreCp) {
+            if (Math.abs(scoreCp) >= MATE_THRESHOLD) {
+                const plyDistance = Math.max(1, MATE_SCORE - Math.abs(scoreCp));
+                const movesToMate = Math.max(1, Math.ceil(plyDistance / 2));
+                return scoreCp > 0 ? `+M${movesToMate}` : `-M${movesToMate}`;
+            }
+            const pawns = (scoreCp / 100).toFixed(2);
+            return scoreCp >= 0 ? `+${pawns}` : `${pawns}`;
+        }
+
+        function describeMoveInPortuguese(moveObj) {
+            if (moveObj.san === 'O-O') return 'Roque Pequeno (Segurança do Rei)';
+            if (moveObj.san === 'O-O-O') return 'Roque Grande (Segurança do Rei)';
+
+            const pieceName = PIECE_NAMES_PT[moveObj.piece] || 'Peça';
+            const action = moveObj.captured ? 'captura em' : 'de ' + moveObj.from + ' para';
+            let desc = moveObj.captured
+                ? `${pieceName} (${moveObj.from}) ${action} ${moveObj.to}`
+                : `${pieceName} ${action} ${moveObj.to}`;
+
+            if (moveObj.promotion) {
+                desc += ` (Promove a ${PIECE_NAMES_PT[moveObj.promotion]})`;
+            }
+            return desc;
+        }
+
+        function getTacticalTag(moveObj, scoreCp, bookInfo) {
+            if (bookInfo) return bookInfo.tag;
+            if (moveObj.san.includes('#')) return 'Xeque-mate forçado';
+            if (moveObj.san.includes('+')) return 'Ataque ao Rei';
+            if (moveObj.captured) return 'Ganha material';
+            if (moveObj.san === 'O-O' || moveObj.san === 'O-O-O') return 'Segurança do Rei';
+            if (['d4', 'e4', 'd5', 'e5', 'c4', 'f4'].includes(moveObj.to)) return 'Controle do centro';
+            if (Math.abs(scoreCp) >= MATE_THRESHOLD) return 'Mate forçado';
+            if (Math.abs(scoreCp) > 220) return 'Vantagem decisiva';
+            return 'Desenvolvimento tático';
+        }
+
+        function generateTacticalReasoning(moveObj, scoreCp, bookInfo) {
+            if (bookInfo) return bookInfo.reason;
+            if (moveObj.san.includes('#')) return 'XEQUE-MATE! Finalize a partida imediatamente.';
+            if (moveObj.san.includes('+')) return 'Aplica XEQUE forçando o Rei inimigo a perder tempo ou material.';
+            if (moveObj.san === 'O-O' || moveObj.san === 'O-O-O') return 'Protege seu Rei e conecta suas Torres para o meio-jogo.';
+            if (moveObj.captured) {
+                return `Ganha vantagem material capturando o(a) ${PIECE_NAMES_PT[moveObj.captured]} adversário(a).`;
+            }
+            if (['d4', 'e4', 'd5', 'e5', 'c4', 'f4'].includes(moveObj.to)) {
+                return 'Controla casas centrais críticas e restringe a mobilidade do oponente.';
+            }
+            if (Math.abs(scoreCp) >= MATE_THRESHOLD) {
+                return 'Entra em linha forçada de xeque-mate.';
+            }
+            if (Math.abs(scoreCp) > 250) {
+                return 'Mantém pressão decisiva e consolida sua vantagem posicional.';
+            }
+            return 'Desenvolve suas forças em harmonia preparando o próximo ataque.';
+        }
+
+        function updateTacticalUI(analysis) {
+            const best = analysis.topMoves[0];
+            const scoreStr = formatScore(best.score);
+
+            updateEvalBar(best.score);
+
+            document.getElementById('tactical-tag').textContent = getTacticalTag(best.move, best.score, analysis.bookEntry);
+            document.getElementById('best-move-headline').textContent = describeMoveInPortuguese(best.move);
+            document.getElementById('best-move-detail').textContent = generateTacticalReasoning(best.move, best.score, analysis.bookEntry);
+            document.getElementById('best-move-san').textContent = best.move.san;
+            document.getElementById('eval-badge').textContent = `Avaliação: ${scoreStr}`;
+            document.getElementById('nodes-searched').textContent = `${analysis.nodes.toLocaleString('pt-BR')} nós • ${analysis.nps.toLocaleString('pt-BR')} nós/s`;
+            document.getElementById('calc-time').textContent = `Prof. ${analysis.completedDepth} • ${analysis.nps.toLocaleString('pt-BR')} nós/s • ${analysis.elapsed} ms`;
+            document.getElementById('pv-line').textContent = (best.pv || [best.move.san]).join(' → ');
+
+            updateGMReport(analysis);
+
+            const topList = document.getElementById('top-moves-list');
+            topList.innerHTML = '';
+
+            analysis.topMoves.forEach((item, idx) => {
+                const row = document.createElement('div');
+                const isFirst = idx === 0;
+                row.className = `p-2.5 rounded-xl border transition cursor-pointer flex items-center justify-between ${
+                    isFirst
+                        ? 'bg-emerald-950/30 border-emerald-500/40 hover:bg-emerald-950/50'
+                        : 'bg-slate-900/80 border-slate-800 hover:border-slate-700'
+                }`;
+
+                row.innerHTML = `
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-5 h-5 rounded-md ${isFirst ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-300'} font-mono-code font-bold text-xs flex items-center justify-center">
+                            ${idx + 1}
+                        </span>
+                        <div>
+                            <div class="text-xs font-bold text-white flex items-center gap-1.5">
+                                <span class="font-mono-code text-emerald-400">${item.move.san}</span>
+                                <span class="text-slate-400 font-normal">(${item.move.from} → ${item.move.to})</span>
+                            </div>
+                            <div class="text-[10px] font-mono-code text-slate-500 truncate max-w-[200px] sm:max-w-[240px]">
+                                ${(item.pv || [item.move.san]).join(' ')}
+                            </div>
+                        </div>
+                    </div>
+                    <span class="px-2 py-1 rounded-md bg-slate-950 font-mono-code text-xs font-bold ${item.score >= 0 ? 'text-emerald-400' : 'text-rose-400'}">
+                        ${formatScore(item.score)}
+                    </span>
+                `;
+
+                row.addEventListener('mouseenter', () => {
+                    previewMove = item.move;
+                    renderBoard();
+                });
+                row.addEventListener('mouseleave', () => {
+                    previewMove = null;
+                    renderBoard();
+                });
+                row.addEventListener('click', () => {
+                    if (game.turn() === playerColor) {
+                        executeMove({ from: item.move.from, to: item.move.to, promotion: item.move.promotion });
+                    }
+                });
+
+                topList.appendChild(row);
+            });
+        }
+
+        function detectOpponentThreatsAndStyle(bestItem) {
+            const tempChess = new Chess(game.fen());
+            tempChess.move({
+                from: bestItem.move.from,
+                to: bestItem.move.to,
+                promotion: bestItem.move.promotion || undefined
+            });
+
+            const oppReplySan = (bestItem.pv && bestItem.pv[1]) ? bestItem.pv[1] : null;
+            const oppMoves = tempChess.moves({ verbose: true });
+            const dangerousCaptures = oppMoves.filter(m => m.captured && PIECE_VALUES[m.captured] >= 300);
+            const checks = oppMoves.filter(m => m.san.includes('+'));
+
+            let watchText = '';
+            if (oppReplySan) {
+                const replyObj = oppMoves.find(m => m.san === oppReplySan);
+                if (replyObj && replyObj.captured) {
+                    watchText = `O oponente pode tentar ${oppReplySan} capturando seu ${PIECE_NAMES_PT[replyObj.captured]} em ${replyObj.to}.`;
+                } else if (oppReplySan.includes('+')) {
+                    watchText = `Atenção ao xeque tático ${oppReplySan} em resposta.`;
+                } else {
+                    watchText = `Resposta principal esperada do adversário: ${oppReplySan} para contestar sua iniciativa.`;
+                }
+            } else if (checks.length > 0) {
+                watchText = `Fique atento a possíveis xeques como ${checks[0].san}.`;
+            } else if (dangerousCaptures.length > 0) {
+                watchText = `Cuidado com ataques sobre seu ${PIECE_NAMES_PT[dangerousCaptures[0].captured]} em ${dangerousCaptures[0].to}.`;
+            } else {
+                watchText = 'Sem ameaças imediatas graves; mantenha suas peças coordenadas.';
+            }
+
+            const myPerspectiveScore = playerColor === 'w' ? bestItem.score : -bestItem.score;
+            let strategicHint = '';
+            if (myPerspectiveScore >= 180) {
+                strategicHint = ' Você está em vantagem: priorize trocas de peças e simplificação para vencer o final!';
+            } else if (myPerspectiveScore <= -180) {
+                strategicHint = ' Você está em desvantagem: evite trocas, crie complicações e busque contra-ataque ao Rei!';
+            }
+
+            return { watchText, strategicHint };
+        }
+
+        function updateGMReport(analysis) {
+            const best = analysis.topMoves[0];
+            if (!best) return;
+
+            const openingBadge = document.getElementById('gm-opening-name');
+            if (analysis.bookEntry && analysis.bookEntry.opening) {
+                openingBadge.textContent = analysis.bookEntry.opening;
+            } else if (game.history().length <= 10) {
+                openingBadge.textContent = 'Fase de Abertura';
+            } else if (game.history().length <= 45) {
+                openingBadge.textContent = 'Meio-Jogo Tático';
+            } else {
+                openingBadge.textContent = 'Final de Partida';
+            }
+
+            document.getElementById('gm-1-best').textContent = `${best.move.san} (${describeMoveInPortuguese(best.move)})`;
+
+            const alts = analysis.topMoves.slice(1).map(item => `${item.move.san} (${formatScore(item.score)})`);
+            document.getElementById('gm-2-alts').textContent = alts.length > 0 ? alts.join('  |  ') : 'Lance único forçado';
+
+            const { watchText, strategicHint } = detectOpponentThreatsAndStyle(best);
+            const baseReason = generateTacticalReasoning(best.move, best.score, analysis.bookEntry);
+            document.getElementById('gm-3-why').textContent = baseReason + strategicHint;
+
+            document.getElementById('gm-4-watch').textContent = watchText;
+
+            const planMoves = (best.pv || [best.move.san]).slice(0, 5).join(' → ');
+            document.getElementById('gm-5-plan').textContent = planMoves || best.move.san;
+        }
+
+        function updateEvalBar(scoreCp) {
+            const clamped = Math.max(-1000, Math.min(1000, scoreCp));
+            const winChanceWhite = 50 + 50 * (2 / (1 + Math.exp(-0.0038 * clamped)) - 1);
+            const whitePct = Math.max(5, Math.min(95, winChanceWhite));
+            const blackPct = 100 - whitePct;
+
+            const barBlack = document.getElementById('eval-bar-black');
+            const barWhite = document.getElementById('eval-bar-white');
+
+            if (boardOrientation === 'w') {
+                barBlack.style.height = `${blackPct}%`;
+                barWhite.style.height = `${whitePct}%`;
+            } else {
+                barBlack.style.height = `${whitePct}%`;
+                barWhite.style.height = `${blackPct}%`;
+            }
+
+            const label = formatScore(scoreCp).replace('+', '');
+            document.getElementById('eval-text-top').textContent = scoreCp < 0 ? label : '';
+            document.getElementById('eval-text-bottom').textContent = scoreCp >= 0 ? label : '';
+        }
+
+        function displayGameOverState() {
+            const recBox = document.getElementById('recommendation-box');
+            const oppAlert = document.getElementById('opponent-turn-alert');
+            recBox.classList.remove('hidden');
+            oppAlert.classList.add('hidden');
+
+            let title = 'Fim de Jogo!';
+            let detail = 'A partida foi encerrada.';
+
+            if (game.in_checkmate()) {
+                const winner = game.turn() === 'w' ? 'Pretas' : 'Brancas';
+                const playerWon = (game.turn() !== playerColor);
+                title = playerWon ? 'VITÓRIA POR XEQUE-MATE!' : 'DERROTA POR XEQUE-MATE';
+                detail = `As ${winner} aplicaram xeque-mate. Clique em "Nova Partida" para jogar novamente.`;
+            } else if (game.in_stalemate()) {
+                title = 'EMPATE POR AFOGAMENTO';
+                detail = 'O jogador da vez não possui lances legais e não está em xeque.';
+            } else if (game.in_draw()) {
+                title = 'EMPATE TÉCNICO';
+                detail = 'Empate por insuficiência material, repetição ou regra dos 50 lances.';
+            }
+
+            document.getElementById('action-subtitle').textContent = 'Resultado Oficial:';
+            document.getElementById('best-move-headline').textContent = title;
+            document.getElementById('best-move-detail').textContent = detail;
+            document.getElementById('best-move-san').textContent = 'FIM';
+        }
+
+        /**
+         * ============================================================================
+         * CONTROLES DE JOGADOR, HISTÓRICO E UTILITÁRIOS
+         * ============================================================================
+         */
+        function applyRecommendedMove() {
+            if (!currentBestMove || game.turn() !== playerColor) {
+                showToast('Aguarde sua vez ou registre o lance do oponente primeiro.', true);
+                return;
+            }
+            executeMove({
+                from: currentBestMove.from,
+                to: currentBestMove.to,
+                promotion: currentBestMove.promotion || undefined
+            });
+        }
+
+        function setPlayerColor(color) {
+            playerColor = color;
+            boardOrientation = color;
+
+            const btnW = document.getElementById('btn-play-white');
+            const btnB = document.getElementById('btn-play-black');
+
+            if (color === 'w') {
+                btnW.className = 'px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all bg-emerald-600 text-white shadow';
+                btnB.className = 'px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all text-slate-400 hover:text-white';
+            } else {
+                btnB.className = 'px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all bg-emerald-600 text-white shadow';
+                btnW.className = 'px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all text-slate-400 hover:text-white';
+            }
+
+            renderBoard();
+            triggerEngineAnalysis();
+            showToast(`Você agora joga com as ${color === 'w' ? 'BRANCAS' : 'PRETAS'}`);
+        }
+
+        function flipBoardManual() {
+            boardOrientation = boardOrientation === 'w' ? 'b' : 'w';
+            renderBoard();
+        }
+
+        function undoLastMove() {
+            const undone = game.undo();
+            if (!undone) {
+                showToast('Não há lances para desfazer.', true);
+                return;
+            }
+            selectedSquare = null;
+            legalMovesForSelected = [];
+            previewMove = null;
+            renderBoard();
+            triggerEngineAnalysis();
+            showToast('Último lance desfeito');
+        }
+
+        function resetGame() {
+            activeSearchToken++;
+            game.reset();
+            selectedSquare = null;
+            legalMovesForSelected = [];
+            previewMove = null;
+            notifyNewGameToServer();
+            renderBoard();
+            triggerEngineAnalysis();
+            showToast('Tabuleiro reiniciado! Boa sorte.');
+        }
+
+        function updateStatusHeaders() {
+            const isPlayerWhite = playerColor === 'w';
+            const oppColorName = isPlayerWhite ? 'Pretas' : 'Brancas';
+            const myColorName = isPlayerWhite ? 'Brancas' : 'Pretas';
+
+            document.getElementById('player-label').textContent = `Você (${myColorName})`;
+            document.getElementById('opponent-label').textContent = `Oponente (${oppColorName})`;
+
+            const isPlayerTurn = game.turn() === playerColor;
+            document.getElementById('turn-badge-player').classList.toggle('hidden', !isPlayerTurn);
+            document.getElementById('turn-badge-opponent').classList.toggle('hidden', isPlayerTurn);
+
+            const banner = document.getElementById('dynamic-turn-banner');
+            const iconBox = document.getElementById('banner-icon-box');
+            const title = document.getElementById('banner-title');
+            const subtitle = document.getElementById('banner-subtitle');
+            const quickBtn = document.getElementById('banner-quick-apply');
+
+            if (game.game_over()) {
+                banner.className = 'w-full max-w-[590px] mb-3 rounded-2xl border p-3.5 transition-all duration-300 shadow-lg bg-slate-900 border-slate-700';
+                iconBox.className = 'w-10 h-10 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-slate-300 shrink-0 text-lg';
+                iconBox.innerHTML = '<i class="fa-solid fa-flag-checkered"></i>';
+                title.className = 'text-xs sm:text-sm font-extrabold uppercase tracking-wide text-slate-200';
+                title.textContent = '🏁 PARTIDA ENCERRADA';
+                subtitle.textContent = 'Clique em "Nova Partida" para iniciar outro duelo.';
+                quickBtn.classList.add('hidden');
+            } else if (isPlayerTurn) {
+                banner.className = 'w-full max-w-[590px] mb-3 rounded-2xl border p-3.5 transition-all duration-300 shadow-lg bg-emerald-950/65 border-emerald-500/60';
+                iconBox.className = 'w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 shrink-0 text-lg';
+                iconBox.innerHTML = '<i class="fa-solid fa-bullseye"></i>';
+                title.className = 'text-xs sm:text-sm font-extrabold uppercase tracking-wide text-emerald-300';
+                title.textContent = '🎯 SUA VEZ! A IA calculou o melhor golpe para você vencer:';
+                subtitle.textContent = currentBestMove
+                    ? `Jogue ${describeMoveInPortuguese(currentBestMove)} (seta verde no tabuleiro).`
+                    : 'Calculando a melhor resposta tática...';
+                quickBtn.classList.remove('hidden');
+            } else {
+                banner.className = 'w-full max-w-[590px] mb-3 rounded-2xl border p-3.5 transition-all duration-300 shadow-lg bg-amber-950/65 border-amber-500/60';
+                iconBox.className = 'w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 shrink-0 text-lg animate-pulse';
+                iconBox.innerHTML = '<i class="fa-solid fa-hand-pointer"></i>';
+                title.className = 'text-xs sm:text-sm font-extrabold uppercase tracking-wide text-amber-300';
+                title.textContent = `⚠️ VEZ DO OPONENTE (${oppColorName.toUpperCase()}): Mova no tabuleiro a peça que ele jogou!`;
+                subtitle.textContent = game.history().length === 0
+                    ? 'Seu adversário joga primeiro de Brancas. Clique na peça que ele moveu!'
+                    : 'Clique ou arraste a peça do seu inimigo para ver seu próximo golpe vencedor.';
+                quickBtn.classList.add('hidden');
+            }
+        }
+
+        function updateMaterialAndCaptures() {
+            const board = game.board();
+            const counts = {
+                w: { p: 0, n: 0, b: 0, r: 0, q: 0 },
+                b: { p: 0, n: 0, b: 0, r: 0, q: 0 }
+            };
+            const initial = { p: 8, n: 2, b: 2, r: 2, q: 1 };
+            const matVal = { p: 1, n: 3, b: 3, r: 5, q: 9 };
+
+            let wScore = 0;
+            let bScore = 0;
+
+            for (let r = 0; r < 8; r++) {
+                for (let c = 0; c < 8; c++) {
+                    const p = board[r][c];
+                    if (p && p.type !== 'k') {
+                        counts[p.color][p.type]++;
+                        if (p.color === 'w') wScore += matVal[p.type];
+                        else bScore += matVal[p.type];
+                    }
+                }
+            }
+
+            const renderCapturedIcons = (byColor) => {
+                const lostColor = byColor === 'w' ? 'b' : 'w';
+                let html = '';
+                ['q', 'r', 'b', 'n', 'p'].forEach(t => {
+                    const capturedCount = Math.max(0, initial[t] - counts[lostColor][t]);
+                    for (let i = 0; i < capturedCount; i++) {
+                        html += `<span class="inline-flex items-center justify-center w-4 h-4">${renderPieceMarkup(lostColor, t, 'w-3.5 h-3.5 !text-xs')}</span>`;
+                    }
+                });
+                return html;
+            };
+
+            const oppColor = playerColor === 'w' ? 'b' : 'w';
+            document.getElementById('captured-by-player').innerHTML = renderCapturedIcons(playerColor);
+            document.getElementById('captured-by-opponent').innerHTML = renderCapturedIcons(oppColor);
+
+            const diff = playerColor === 'w' ? (wScore - bScore) : (bScore - wScore);
+            document.getElementById('material-diff-bottom').textContent = diff > 0 ? `+${diff}` : '';
+            document.getElementById('material-diff-top').textContent = diff < 0 ? `+${Math.abs(diff)}` : '';
+        }
+
+        function updateMoveHistory() {
+            const historyDiv = document.getElementById('move-history');
+            const moves = game.history({ verbose: true });
+
+            if (moves.length === 0) {
+                historyDiv.innerHTML = '<div class="text-slate-500 text-center py-6 italic">Nenhum lance registrado ainda.</div>';
+                return;
+            }
+
+            let html = '';
+            for (let i = 0; i < moves.length; i += 2) {
+                const moveNum = Math.floor(i / 2) + 1;
+                const wMove = moves[i];
+                const bMove = moves[i + 1];
+
+                const wRole = playerColor === 'w' ? 'Você (IA)' : 'Oponente';
+                const bRole = playerColor === 'b' ? 'Você (IA)' : 'Oponente';
+
+                const wText = wMove ? `${wRole}: ${wMove.from} → ${wMove.to} (${wMove.san})` : '';
+                const bText = bMove ? `${bRole}: ${bMove.from} → ${bMove.to} (${bMove.san})` : '...';
+
+                html += `
+                    <div class="flex flex-wrap items-center justify-between gap-1 px-2.5 py-1.5 rounded-lg bg-slate-900/70 hover:bg-slate-900 border border-slate-800/60 text-[11px]">
+                        <span class="font-bold text-slate-500 mr-1">${moveNum}.</span>
+                        <span class="font-semibold ${playerColor === 'w' ? 'text-emerald-400' : 'text-amber-300'}">${wText}</span>
+                        <span class="text-slate-600">|</span>
+                        <span class="font-semibold ${playerColor === 'b' ? 'text-emerald-400' : 'text-amber-300'}">${bText}</span>
+                    </div>
+                `;
+            }
+
+            historyDiv.innerHTML = html;
+            historyDiv.scrollTop = historyDiv.scrollHeight;
+        }
+
+        function copyPGN() {
+            const pgn = game.pgn();
+            if (!pgn) {
+                showToast('Nenhuma jogada para copiar ainda.', true);
+                return;
+            }
+            const temp = document.createElement('textarea');
+            temp.value = pgn;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast('PGN da partida copiado para a área de transferência!');
+        }
+
+        function openFenModal() {
+            document.getElementById('fen-input').value = game.fen();
+            document.getElementById('fen-modal').classList.remove('hidden');
+        }
+
+        function closeFenModal() {
+            document.getElementById('fen-modal').classList.add('hidden');
+        }
+
+        // ------------------------------------------------------------------
+        // Validação de FEN no importador (mesmas regras do backend):
+        //  - chess.js (estrutura);
+        //  - exatamente um rei de cada cor;
+        //  - nenhum peão na 1ª ou 8ª fileira;
+        //  - o lado que NÃO joga não pode estar em xeque.
+        // ------------------------------------------------------------------
+        function swapFenColors(fen) {
+            const parts = String(fen).trim().split(/\s+/);
+            if (parts.length < 4) return null;
+
+            const swapCase = (texto) => texto.replace(/[a-zA-Z]/g, (c) =>
+                c === c.toLowerCase() ? c.toUpperCase() : c.toLowerCase()
+            );
+
+            // Inverte as fileiras e troca as cores, mantendo o lado da vez:
+            // no espelho, ele é o lado que NÃO joga no original.
+            const rows = parts[0].split('/').reverse().map(swapCase);
+            const turn = parts[1];
+
+            // Roque/passant não influenciam no xeque; '-' evita FEN inválida.
+            return [rows.join('/'), turn, '-', '-', parts[4] || '0', parts[5] || '1'].join(' ');
+        }
+
+        function validarFenCompleto(fen) {
+            const estrutural = game.validate_fen(fen);
+            if (!estrutural.valid) {
+                return { valid: false, motivo: 'FEN inválido! Verifique a notação.' };
+            }
+
+            const temp = new Chess();
+            if (temp.load(fen) === false) {
+                return { valid: false, motivo: 'FEN inválido! Verifique a notação.' };
+            }
+
+            // Lê a FEN crua: o chess.js descarta reis duplicados silenciosamente.
+            const rows = String(fen).trim().split(/\s+/)[0].split('/');
+            let reisBrancos = 0;
+            let reisPretos = 0;
+
+            for (let row = 0; row < rows.length; row++) {
+                for (const ch of rows[row]) {
+                    if (ch === 'K') {
+                        reisBrancos++;
+                    } else if (ch === 'k') {
+                        reisPretos++;
+                    } else if ((ch === 'P' || ch === 'p') && (row === 0 || row === 7)) {
+                        return { valid: false, motivo: 'FEN inválido: peão na 1ª ou 8ª fileira.' };
+                    }
+                }
+            }
+
+            if (reisBrancos !== 1 || reisPretos !== 1) {
+                return { valid: false, motivo: 'FEN inválido: é necessário exatamente um rei de cada cor.' };
+            }
+
+            const espelhada = swapFenColors(fen);
+            if (espelhada) {
+                const tempEspelhado = new Chess();
+                if (tempEspelhado.load(espelhada) !== false && tempEspelhado.in_check()) {
+                    return { valid: false, motivo: 'FEN inválido: o lado que não joga está em xeque.' };
+                }
+            }
+
+            return { valid: true, motivo: '' };
+        }
+
+        function loadFenPosition() {
+            const fen = document.getElementById('fen-input').value.trim();
+            const validacao = validarFenCompleto(fen);
+            if (!validacao.valid) {
+                showToast(validacao.motivo, true);
+                return;
+            }
+            activeSearchToken++;
+            game.load(fen);
+            selectedSquare = null;
+            legalMovesForSelected = [];
+            previewMove = null;
+            notifyNewGameToServer();
+            closeFenModal();
+            renderBoard();
+            triggerEngineAnalysis();
+            showToast('Posição FEN carregada com sucesso!');
+        }
+
+        window.onload = async function () {
+            checkEnvironmentNotices();
+            renderBoard();
+
+            // Se o servidor Stockfish estiver pronto, já inicia nele (motor nativo).
+            // Caso contrário, permanece no Motor Próprio (fallback em JS).
+            try {
+                const status = await checkStockfishServer();
+                if (status && status.pronto) {
+                    const sel = document.getElementById('engine-mode');
+                    if (sel) sel.value = 'stockfish';
+                    stockfishServerOnline = true;
+                    updateActiveEngineBadge(status.motor || 'Stockfish');
+                }
+            } catch (e) {}
+
+            triggerEngineAnalysis();
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "name": "xadrez-mestre-ai-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Backend Node.js + Express que executa o Stockfish original (UCI) e alimenta o frontend Xadrez Mestre AI.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "chess.js": "0.10.3",
+    "cors": "^2.8.5",
+    "express": "^4.19.2"
+  }
+}
