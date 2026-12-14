@@ -3,8 +3,14 @@ chcp 65001 >nul
 cd /d "%~dp0"
 
 echo ============================================================
-echo   XADREZ MESTRE AI - iniciar servidor + link publico
+echo   XADREZ MESTRE AI - servidor local (modo offline/dev)
 echo ============================================================
+echo.
+echo  SITE PERMANENTE 24/7 (nao precisa deste PC):
+echo    https://xadrez-mestre-ai.onrender.com
+echo.
+echo  Este script sobe o servidor LOCAL + tunel temporario.
+echo  Use apenas para testar/alterar o projeto no seu PC.
 echo.
 
 if not exist "node_modules" (

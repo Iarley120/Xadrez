@@ -1,7 +1,10 @@
 # Deploy 24/7 — Xadrez Mestre AI (Stockfish nativo)
 
-Este projeto está pronto para rodar **na nuvem, sem depender do seu PC**, com
-**frontend + API + Stockfish no mesmo serviço** (uma URL só, sem CORS).
+Este projeto está rodando **na nuvem, sem depender do seu PC**, com
+**frontend + API + Stockfish no mesmo serviço** (uma URL só, sem CORS):
+
+> ## ✅ Publicado: https://xadrez-mestre-ai.onrender.com
+> Render (plano Free, sem cartão) + keep-alive automático via GitHub Actions.
 
 > ⚠️ **Vercel sozinho NÃO serve** para este projeto: ele é *serverless* e não
 > mantém um processo nativo do Stockfish (`stockfish.exe`/binário Linux) rodando
@@ -48,12 +51,22 @@ git push -u origin main
    (o nome pode variar). O site **já abre no Stockfish** automaticamente.
 
 ### Observações do plano grátis
-- A instância **dorme após ~15 min sem acesso** e acorda no próximo acesso
-  (primeira carga pode levar ~50 s). Depois fica rápida.
-- Limites: ~512 MB de RAM e CPU compartilhada. Já deixamos `Threads=1` e
-  `Hash=64 MB` para caber bem.
-- Para ficar **sempre acordado** sem espera, use o plano pago do Render
-  (a partir de ~US$ 7/mês) ou uma VPS.
+- A instância **dorme após ~15 min sem acesso**. Neste deploy isso é evitado pelo
+  **keep-alive** abaixo, que pinga o serviço a cada 5 minutos.
+- Limites: ~512 MB de RAM e 0,1 CPU. Já deixamos `Threads=1` e `Hash=64 MB`
+  para caber bem.
+- Para mais velocidade (0,5 CPU+), use o plano pago do Render (a partir de
+  ~US$ 7/mês) ou uma VPS.
+
+### Keep-alive (já ativo)
+O workflow [`.github/workflows/keepalive.yml`](./.github/workflows/keepalive.yml)
+executa a cada 5 minutos e chama `GET /api/status`, mantendo a instância acordada.
+
+- Se a URL do serviço mudar, defina a variável `SITE_URL` em
+  **GitHub → Settings → Secrets and variables → Actions → Variables**.
+- O GitHub pausa workflows agendados após ~60 dias sem atividade no repositório;
+  se isso acontecer, faça qualquer commit (ou rode o workflow manualmente em
+  **Actions → Keep-alive do Render → Run workflow**).
 
 ---
 

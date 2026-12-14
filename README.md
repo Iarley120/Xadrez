@@ -3,9 +3,15 @@
 Backend que executa o **executável oficial do Stockfish (C++)** via UCI e entrega
 `Top 3` lances + estatísticas para o frontend `Xadrez Mestre AI`.
 
-> **Nesta instalação o Stockfish 19 já foi baixado e colocado em
-> `stockfish/stockfish.exe`.** Basta rodar `npm start`. As instruções de download
-> abaixo servem para reinstalar ou atualizar o motor.
+> ## ✅ Site no ar (24/7, sem depender do PC)
+> **https://xadrez-mestre-ai.onrender.com**
+>
+> Deploy no **Render** (plano Free, sem cartão) com frontend + API + Stockfish 19
+> no mesmo serviço. Um **keep-alive automático** (GitHub Actions, a cada 5 min)
+> impede o plano grátis de dormir. Abra a URL no PC ou no celular.
+
+> **Localmente o Stockfish 19 já está em `stockfish/stockfish.exe`.** Basta rodar
+> `npm start`. As instruções de download abaixo servem para reinstalar/atualizar.
 
 ```
 Xadrez/
