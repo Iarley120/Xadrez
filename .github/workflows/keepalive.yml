@@ -1,0 +1,33 @@
+name: Keep-alive do Render
+
+# Mantém o serviço gratuito do Render acordado (ele dorme após ~15 min sem uso).
+# Pinga /api/status a cada 10 minutos. Configure a URL real em:
+#   Repositório -> Settings -> Secrets and variables -> Actions -> Variables
+#   Nome: SITE_URL   Valor: https://SEU-SERVICO.onrender.com
+#
+# Obs.: em repositórios públicos o GitHub Actions é gratuito.
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Acordar site
+        env:
+          SITE_URL: ${{ vars.SITE_URL || 'https://xadrez-mestre-ai.onrender.com' }}
+        run: |
+          echo "Pingando $SITE_URL"
+          for i in 1 2 3; do
+            if curl -fsS --max-time 90 "$SITE_URL/api/status" -o /tmp/status.json; then
+              head -c 400 /tmp/status.json
+              exit 0
+            fi
+            echo "tentativa $i falhou; aguardando..."
+            sleep 10
+          done
+          echo "Não foi possível acordar o serviço (pode estar em build ou a URL mudou)."
+          exit 1

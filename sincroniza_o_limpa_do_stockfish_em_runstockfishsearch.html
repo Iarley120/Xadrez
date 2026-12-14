@@ -2533,16 +2533,28 @@
             renderBoard();
 
             // Se o servidor Stockfish estiver pronto, já inicia nele (motor nativo).
-            // Caso contrário, permanece no Motor Próprio (fallback em JS).
-            try {
+            // Em produção (http/https) o próprio backend entrega esta página, mas
+            // na primeira visita o serviço pode estar "acordando" e o Stockfish
+            // ainda inicializando. Por isso tentamos algumas vezes antes de cair
+            // no Motor Próprio (fallback em JS).
+            const podeAguardar = window.location.protocol === 'http:' || window.location.protocol === 'https:';
+            const maxTentativas = podeAguardar ? 8 : 1;
+            const esperas = [600, 1200, 1800, 2400, 3000, 3000, 3000];
+
+            for (let tentativa = 0; tentativa < maxTentativas; tentativa++) {
                 const status = await checkStockfishServer();
                 if (status && status.pronto) {
                     const sel = document.getElementById('engine-mode');
                     if (sel) sel.value = 'stockfish';
                     stockfishServerOnline = true;
                     updateActiveEngineBadge(status.motor || 'Stockfish');
+                    break;
                 }
-            } catch (e) {}
+                if (podeAguardar && tentativa < maxTentativas - 1) {
+                    updateActiveEngineBadge('Conectando ao Stockfish…', true);
+                    await new Promise(resolve => setTimeout(resolve, esperas[tentativa] || 3000));
+                }
+            }
 
             triggerEngineAnalysis();
         };
