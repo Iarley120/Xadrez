@@ -17,7 +17,8 @@ COPY package.json package-lock.json ./
 RUN npm ci --omit=dev
 
 # Código do app
-COPY . .
+COPY server.js rules.js play.js worker.js style.css *.html ./
+COPY scripts/install-stockfish.sh ./scripts/
 
 # Baixa o binário oficial do Stockfish (build universal Linux x86-64)
 RUN bash scripts/install-stockfish.sh

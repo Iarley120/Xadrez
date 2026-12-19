@@ -6,21 +6,19 @@ echo ============================================================
 echo   XADREZ MESTRE AI - servidor local (modo offline/dev)
 echo ============================================================
 echo.
-echo  SITE PERMANENTE 24/7 (nao precisa deste PC):
-echo    https://xadrez-mestre-ai.onrender.com
-echo.
-echo  Este script sobe o servidor LOCAL + tunel temporario.
-echo  Use apenas para testar/alterar o projeto no seu PC.
+echo  Abra http://127.0.0.1:3000 no navegador.
 echo.
 
 if not exist "node_modules" (
   echo Instalando dependencias pela primeira vez...
-  call npm install
+  call npm ci
+  if errorlevel 1 exit /b 1
   echo.
 )
 
-echo [1/2] Subindo o servidor (Stockfish)...
+echo Subindo o servidor local (Stockfish)...
 start "Xadrez Server" cmd /k "node server.js"
+if /i not "%~1"=="tunel" exit /b 0
 timeout /t 3 >nul
 
 echo [2/2] Abrindo o tunel publico (Cloudflare)...

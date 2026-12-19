@@ -5,15 +5,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Xadrez Mestre AI — Assistente Tático Hardcore</title>
     <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Chess.js para regras oficiais do xadrez -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+    <link rel="stylesheet" href="/style.css">
+    <script src="/chess.js"></script>
+    <script src="/rules.js"></script>
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 
     <style>
+        main > *, [data-square], .board-wrapper { min-width:0; min-height:0 }
+        .board-wrapper { flex:1; touch-action:manipulation }
+        .chess-grid { grid-template-columns:repeat(8,minmax(0,1fr)) !important; grid-template-rows:repeat(8,minmax(0,1fr)) !important }
+        @media(max-width:640px){header>div, header>div>div {flex-wrap:wrap;min-width:0} header {position:static!important}}
         body {
             font-family: 'Inter', sans-serif;
             background-color: #090b10;
@@ -196,10 +200,10 @@
                 <div>
                     <div class="flex items-center gap-2 flex-wrap">
                         <h1 class="font-extrabold text-lg sm:text-xl tracking-tight text-white">XADREZ MESTRE <span class="text-emerald-400">AI</span></h1>
-                        <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-rose-500/20 text-rose-400 border border-rose-500/30 rounded-full">Modo Hardcore</span>
+
                         <span id="active-engine-badge" class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-sky-500/20 text-sky-300 border border-sky-500/40 rounded-full">Motor Próprio</span>
                     </div>
-                    <p class="text-xs text-slate-400 hidden sm:block">Motor Tático de Alta Precisão • Registre o lance do inimigo e vença</p>
+                    <p class="text-xs text-slate-400">Assistente tático • Registre os lances das duas cores</p>
                 </div>
             </div>
 
@@ -207,9 +211,9 @@
             <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
                 <div class="flex items-center gap-1.5 bg-slate-900 px-2.5 py-1 rounded-xl border border-slate-800 flex-wrap">
                     <label for="engine-mode" class="text-[11px] text-slate-400 font-medium">Motor:</label>
-                    <select id="engine-mode" onchange="onEngineModeChange()" class="bg-slate-950 border border-slate-700 text-xs font-bold text-slate-200 rounded-lg px-2 py-1 focus:outline-none focus:border-emerald-500">
-                        <option value="own" selected>Motor Próprio</option>
-                        <option value="stockfish">Stockfish</option>
+                    <select id="engine-mode" onchange="triggerEngineAnalysis()" class="bg-slate-950 border border-slate-700 text-xs font-bold text-slate-200 rounded-lg px-2 py-1 focus:outline-none focus:border-emerald-500">
+                        <option value="own">Motor Próprio</option>
+                        <option value="stockfish" selected>Stockfish</option>
                     </select>
                     <label for="engine-time-limit" class="text-[11px] text-slate-400 font-medium ml-1">Tempo:</label>
                     <select id="engine-time-limit" onchange="triggerEngineAnalysis()" class="bg-slate-950 border border-slate-700 text-xs font-bold text-slate-200 rounded-lg px-2 py-1 focus:outline-none focus:border-emerald-500">
@@ -262,7 +266,6 @@
         </div>
     </div>
 
-    <!-- Conteúdo Principal -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
         <!-- Coluna Esquerda: Banner + Avaliação + Tabuleiro -->
@@ -277,7 +280,7 @@
                         </div>
                         <div>
                             <div id="banner-title" class="text-xs sm:text-sm font-extrabold uppercase tracking-wide text-emerald-300">
-                                🎯 SUA VEZ! A IA calculou o melhor golpe para você vencer:
+                                Sua vez
                             </div>
                             <div id="banner-subtitle" class="text-xs text-slate-200 mt-0.5">
                                 Siga a seta verde no tabuleiro ou clique em "Aplicar".
@@ -382,13 +385,18 @@
                             <option value="6">Prof. 6</option>
                             <option value="8" selected>Prof. 8 (Mestre)</option>
                             <option value="12">Prof. 12 (Profundo)</option>
+                            <option value="16">Prof. 16</option>
+                            <option value="20">Prof. 20</option>
+                            <option value="24">Prof. 24</option>
+                            <option value="30">Prof. 30</option>
                         </select>
                         <button id="btn-stop-engine" onclick="stopEngineSearch()" disabled class="px-2.5 py-1 rounded-lg bg-rose-950/60 hover:bg-rose-900/70 disabled:opacity-40 disabled:pointer-events-none border border-rose-500/40 text-xs font-bold text-rose-200 flex items-center gap-1 transition">
                             <i class="fa-solid fa-stop"></i>
                             <span>Parar</span>
                         </button>
                     </div>
-                </div>
+                <p class="text-xs text-slate-400 mb-2">Prof. Máx. limita a busca em meios-lances. O tempo pode encerrá-la antes.</p>
+                <p id="metrics" aria-live="polite" class="text-xs text-sky-300 mb-3"></p>
 
                 <!-- Caixa de Destaque do Melhor Lance -->
                 <div id="recommendation-box" class="rounded-xl bg-gradient-to-br from-emerald-950/70 via-slate-900 to-slate-900 border border-emerald-500/40 p-4 mb-3">
@@ -418,7 +426,7 @@
                     </div>
 
                     <button id="btn-apply-best" onclick="applyRecommendedMove()" class="mt-4 w-full py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20 transition active:scale-[0.98]">
-                        <span>✅ Fiz essa jogada (Aplicar lance da IA)</span>
+                        <span>Aplicar sugestão</span>
                     </button>
                 </div>
 
@@ -448,9 +456,9 @@
                             <i class="fa-solid fa-hand-pointer text-lg"></i>
                         </div>
                         <div>
-                            <h3 class="text-xs font-extrabold text-amber-300 uppercase tracking-wide">⚠️ Vez do Oponente — Registre o Lance Dele!</h3>
+                            <h3 class="text-xs font-extrabold text-amber-300 uppercase tracking-wide">Vez do oponente — registre a jogada</h3>
                             <p class="text-xs text-slate-200 mt-1 leading-relaxed">
-                                Clique ou arraste <strong>diretamente no tabuleiro</strong> a peça que seu adversário moveu. Assim que você soltar a peça dele, eu calculo imediatamente o golpe perfeito para você!
+                                Clique ou arraste <strong>diretamente no tabuleiro</strong> a peça que seu adversário moveu. Depois do lance, a análise começa na sua vez.
                             </p>
                         </div>
                     </div>
@@ -547,7 +555,7 @@
          * ============================================================================
          */
 
-        const game = new Chess();
+        let game = new Chess();
 
         let playerColor = 'w';
         let boardOrientation = 'w';
@@ -590,11 +598,10 @@
 
             const fallbackCall = `this.style.display='none'; if(this.nextElementSibling){this.nextElementSibling.style.display='inline-flex';}`;
             return `
-                <img src="${asset.src}" alt="${key}" loading="lazy" onerror="${fallbackCall}" class="piece-img ${sizeClass} select-none" />
+                <img src="${asset.src}" alt="${key}" draggable="false" loading="lazy" onerror="${fallbackCall}" class="piece-img ${sizeClass} select-none" />
                 <span style="display:none;" class="piece-unicode ${toneClass} ${sizeClass} items-center justify-center select-none">${asset.unicode}</span>
             `;
         }
-
         function onPieceStyleChange() {
             const sel = document.getElementById('piece-style');
             pieceStyle = sel ? sel.value : 'cburnett';
@@ -731,34 +738,7 @@
             }, 2600);
         }
 
-        /**
-         * ============================================================================
-         * PASSO 1: STOCKFISH NO MÁXIMO (UCI COMPLETO + MULTIPV 3 + FALLBACK FORTE)
-         * ============================================================================
-         */
-        let ownEngineWorker = null;
-        let activeSearchToken = 0;
-        let activeEngineLabel = 'Motor Próprio';
-
-        /**
-         * Backend Node.js/Express que executa o Stockfish original (C++) via UCI.
-         * Com o site aberto via file://, apontamos para o servidor local.
-         * Ideal: abrir http://127.0.0.1:3000 (same-origin, sem CORS).
-         */
-        const ENGINE_API_BASE = (typeof window.ENGINE_API_BASE === 'string')
-            ? window.ENGINE_API_BASE.replace(/\/$/, '')
-            : (window.location.protocol === 'file:' ? 'http://127.0.0.1:3000' : '');
-
-        let activeAbortController = null;
-        let stockfishServerOnline = false;
-        let stockfishServerName = null;
-
-
-        function setStopButtonState(running) {
-            const btn = document.getElementById('btn-stop-engine');
-            if (btn) btn.disabled = !running;
-        }
-
+        let activeEngineLabel = 'Stockfish';
         function updateActiveEngineBadge(label, isFallback = false) {
             activeEngineLabel = label;
             const badge = document.getElementById('active-engine-badge');
@@ -767,630 +747,6 @@
             badge.className = isFallback
                 ? 'px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/40 rounded-full'
                 : 'px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-sky-500/20 text-sky-300 border border-sky-500/40 rounded-full';
-        }
-
-        function checkStockfishServer() {
-            return fetch(`${ENGINE_API_BASE}/api/status`, { cache: 'no-store' })
-                .then(resp => {
-                    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-                    return resp.json();
-                })
-                .then(data => {
-                    stockfishServerOnline = !!data.pronto;
-                    stockfishServerName = (data.motor && data.motor !== 'indisponível') ? data.motor : null;
-                    return data;
-                })
-                .catch(() => {
-                    stockfishServerOnline = false;
-                    stockfishServerName = null;
-                    return { ok: false, pronto: false, erro: 'Servidor Stockfish inacessível.' };
-                });
-        }
-
-        function notifyNewGameToServer() {
-            const modeEl = document.getElementById('engine-mode');
-            if (!modeEl || modeEl.value !== 'stockfish') return;
-            fetch(`${ENGINE_API_BASE}/api/nova-partida`, { method: 'POST' }).catch(() => {});
-        }
-
-        function abortActiveServerSearch() {
-            if (!activeAbortController) return;
-            try { activeAbortController.abort(); } catch (e) {}
-            activeAbortController = null;
-        }
-
-        function requestServerStop() {
-            abortActiveServerSearch();
-            fetch(`${ENGINE_API_BASE}/api/parar`, { method: 'POST' }).catch(() => {});
-        }
-
-
-        function getOrCreateOwnWorker() {
-            if (ownEngineWorker) return ownEngineWorker;
-
-            const workerSource = `
-                importScripts('https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js');
-
-                const PIECE_VALUES = { p: 100, n: 320, b: 335, r: 500, q: 950, k: 20000 };
-                const MATE_SCORE = 100000;
-                const MATE_THRESHOLD = 90000;
-                const DELTA_MARGIN = 975;
-
-                const PST = {
-                    p: [
-                         0,   0,   0,   0,   0,   0,   0,   0,
-                        55,  55,  55,  60,  60,  55,  55,  55,
-                        15,  15,  25,  38,  38,  25,  15,  15,
-                         6,   6,  14,  30,  30,  14,   6,   6,
-                         0,   0,   4,  24,  24,   4,   0,   0,
-                         5,  -4,  -8,   2,   2,  -8,  -4,   5,
-                         5,  10,  10, -22, -22,  10,  10,   5,
-                         0,   0,   0,   0,   0,   0,   0,   0
-                    ],
-                    n: [
-                       -50, -40, -30, -30, -30, -30, -40, -50,
-                       -40, -20,   0,   5,   5,   0, -20, -40,
-                       -30,   5,  15,  20,  20,  15,   5, -30,
-                       -30,   5,  20,  25,  25,  20,   5, -30,
-                       -30,   5,  20,  25,  25,  20,   5, -30,
-                       -30,   5,  15,  20,  20,  15,   5, -30,
-                       -40, -20,   0,   5,   5,   0, -20, -40,
-                       -50, -40, -30, -30, -30, -30, -40, -50
-                    ],
-                    b: [
-                       -20, -10, -10, -10, -10, -10, -10, -20,
-                       -10,   5,   0,   0,   0,   0,   5, -10,
-                       -10,  10,  10,  12,  12,  10,  10, -10,
-                       -10,   0,  12,  15,  15,  12,   0, -10,
-                       -10,   5,   8,  15,  15,   8,   5, -10,
-                       -10,   0,  10,  12,  12,  10,   0, -10,
-                       -10,   5,   0,   0,   0,   0,   5, -10,
-                       -20, -10, -10, -10, -10, -10, -10, -20
-                    ],
-                    r: [
-                         0,   0,   0,   5,   5,   0,   0,   0,
-                        -5,   0,   0,   0,   0,   0,   0,  -5,
-                        -5,   0,   0,   0,   0,   0,   0,  -5,
-                        -5,   0,   0,   0,   0,   0,   0,  -5,
-                        -5,   0,   0,   0,   0,   0,   0,  -5,
-                        -5,   0,   0,   0,   0,   0,   0,  -5,
-                         5,  10,  10,  10,  10,  10,  10,   5,
-                         0,   0,   0,   5,   5,   0,   0,   0
-                    ],
-                    q: [
-                       -20, -10, -10,  -5,  -5, -10, -10, -20,
-                       -10,   0,   5,   0,   0,   0,   0, -10,
-                       -10,   5,   5,   5,   5,   5,   0, -10,
-                         0,   0,   5,   5,   5,   5,   0,  -5,
-                        -5,   0,   5,   5,   5,   5,   0,  -5,
-                       -10,   0,   5,   5,   5,   5,   0, -10,
-                       -10,   0,   0,   0,   0,   0,   0, -10,
-                       -20, -10, -10,  -5,  -5, -10, -10, -20
-                    ],
-                    k: [
-                       -30, -40, -40, -50, -50, -40, -40, -30,
-                       -30, -40, -40, -50, -50, -40, -40, -30,
-                       -30, -40, -40, -50, -50, -40, -40, -30,
-                       -30, -40, -40, -50, -50, -40, -40, -30,
-                       -20, -30, -30, -40, -40, -30, -30, -20,
-                       -10, -20, -20, -20, -20, -20, -20, -10,
-                        20,  20,   0,   0,   0,   0,  20,  20,
-                        20,  30,  10,   0,   0,  10,  30,  20
-                    ]
-                };
-
-                const Z64 = { pieces: {}, turnHi: 0x9e3779b9, turnLo: 0x85ebca6b, castleHi: [], castleLo: [], epHi: [], epLo: [] };
-                (function initZ64() {
-                    let s1 = 0x13579bdf >>> 0;
-                    let s2 = 0x2468ace0 >>> 0;
-                    const r1 = () => { s1 ^= s1 << 13; s1 ^= s1 >>> 17; s1 ^= s1 << 5; return s1 >>> 0; };
-                    const r2 = () => { s2 ^= s2 << 7;  s2 ^= s2 >>> 9;  s2 ^= s2 << 8; return s2 >>> 0; };
-                    for (const c of ['w', 'b']) {
-                        for (const t of ['p', 'n', 'b', 'r', 'q', 'k']) {
-                            Z64.pieces[c + t] = Array.from({ length: 64 }, () => [r1(), r2()]);
-                        }
-                    }
-                    for (let i = 0; i < 16; i++) { Z64.castleHi.push(r1()); Z64.castleLo.push(r2()); }
-                    for (let i = 0; i < 8; i++)  { Z64.epHi.push(r1());     Z64.epLo.push(r2()); }
-                })();
-
-                function hash64(chessObj) {
-                    const fenParts = chessObj.fen().split(' ');
-                    let hi = chessObj.turn() === 'w' ? Z64.turnHi : 0;
-                    let lo = chessObj.turn() === 'w' ? Z64.turnLo : 0;
-                    const board = chessObj.board();
-                    for (let r = 0; r < 8; r++) {
-                        for (let c = 0; c < 8; c++) {
-                            const p = board[r][c];
-                            if (p) {
-                                const pair = Z64.pieces[p.color + p.type][r * 8 + c];
-                                hi = (hi ^ pair[0]) >>> 0;
-                                lo = (lo ^ pair[1]) >>> 0;
-                            }
-                        }
-                    }
-                    let cMask = 0;
-                    const cStr = fenParts[2] || '-';
-                    if (cStr.includes('K')) cMask |= 1;
-                    if (cStr.includes('Q')) cMask |= 2;
-                    if (cStr.includes('k')) cMask |= 4;
-                    if (cStr.includes('q')) cMask |= 8;
-                    hi = (hi ^ Z64.castleHi[cMask]) >>> 0;
-                    lo = (lo ^ Z64.castleLo[cMask]) >>> 0;
-
-                    const epStr = fenParts[3] || '-';
-                    if (epStr !== '-' && epStr.length >= 2) {
-                        const fileIdx = epStr.charCodeAt(0) - 97;
-                        if (fileIdx >= 0 && fileIdx < 8) {
-                            hi = (hi ^ Z64.epHi[fileIdx]) >>> 0;
-                            lo = (lo ^ Z64.epLo[fileIdx]) >>> 0;
-                        }
-                    }
-                    return ((BigInt(hi) << 32n) | BigInt(lo)).toString(16);
-                }
-
-                function estimateSEE(move) {
-                    if (!move.captured) return 0;
-                    const victim = PIECE_VALUES[move.captured] || 100;
-                    const attacker = PIECE_VALUES[move.piece] || 100;
-                    let gain = victim - attacker;
-                    if (move.promotion) gain += (PIECE_VALUES[move.promotion] || 0) - PIECE_VALUES.p;
-                    return gain;
-                }
-
-                function evaluateBoard(chessObj, ply = 0) {
-                    if (chessObj.in_checkmate()) {
-                        return chessObj.turn() === 'w' ? -(MATE_SCORE - ply) : (MATE_SCORE - ply);
-                    }
-                    if (chessObj.in_draw() || chessObj.in_stalemate() || chessObj.in_threefold_repetition()) {
-                        return 0;
-                    }
-
-                    const board = chessObj.board();
-                    let totalEval = 0;
-                    let whiteBishops = 0;
-                    let blackBishops = 0;
-
-                    for (let r = 0; r < 8; r++) {
-                        for (let c = 0; c < 8; c++) {
-                            const piece = board[r][c];
-                            if (!piece) continue;
-
-                            const baseVal = PIECE_VALUES[piece.type];
-                            const pstIndex = piece.color === 'w' ? (r * 8 + c) : ((7 - r) * 8 + c);
-                            const posVal = PST[piece.type][pstIndex];
-
-                            if (piece.color === 'w') {
-                                totalEval += baseVal + posVal;
-                                if (piece.type === 'b') whiteBishops++;
-                            } else {
-                                totalEval -= (baseVal + posVal);
-                                if (piece.type === 'b') blackBishops++;
-                            }
-                        }
-                    }
-
-                    if (whiteBishops >= 2) totalEval += 35;
-                    if (blackBishops >= 2) totalEval -= 35;
-
-                    return totalEval;
-                }
-
-                const tt = new Map();
-                const killers = Array.from({ length: 40 }, () => [null, null]);
-                const historyTable = new Map();
-                let nodesCount = 0;
-                let stopFlag = false;
-                let deadlineMs = 0;
-
-                function shouldAbort() {
-                    if (stopFlag) return true;
-                    if (deadlineMs > 0 && performance.now() >= deadlineMs) return true;
-                    return false;
-                }
-
-                function recordHistory(move, depth) {
-                    const key = move.color + move.from + move.to;
-                    const prev = historyTable.get(key) || 0;
-                    historyTable.set(key, Math.min(10000, prev + depth * depth));
-                }
-
-                function orderMoves(moves, bestSan = null, ply = 0) {
-                    const kPair = killers[ply] || [null, null];
-                    return moves.sort((a, b) => {
-                        if (bestSan) {
-                            if (a.san === bestSan) return -1;
-                            if (b.san === bestSan) return 1;
-                        }
-                        const val = (m) => {
-                            if (m.captured) {
-                                return 10000 + estimateSEE(m) + (PIECE_VALUES[m.captured] * 10 - PIECE_VALUES[m.piece]);
-                            }
-                            if (m.promotion) return 9000 + (PIECE_VALUES[m.promotion] || 0);
-                            if (kPair[0] === m.san) return 8000;
-                            if (kPair[1] === m.san) return 7500;
-                            let s = historyTable.get(m.color + m.from + m.to) || 0;
-                            if (m.san.includes('+')) s += 250;
-                            return s;
-                        };
-                        return val(b) - val(a);
-                    });
-                }
-
-                function quiescence(chessObj, alpha, beta, isMaximizing, ply) {
-                    nodesCount++;
-                    if ((nodesCount & 1023) === 0 && shouldAbort()) {
-                        return evaluateBoard(chessObj, ply);
-                    }
-
-                    const standPat = evaluateBoard(chessObj, ply);
-                    if (Math.abs(standPat) >= MATE_THRESHOLD) return standPat;
-
-                    if (isMaximizing) {
-                        if (standPat >= beta) return beta;
-                        if (standPat > alpha) alpha = standPat;
-
-                        const caps = orderMoves(
-                            chessObj.moves({ verbose: true }).filter(m => m.captured || m.promotion),
-                            null,
-                            ply
-                        );
-
-                        for (let i = 0; i < caps.length; i++) {
-                            const m = caps[i];
-                            const capVal = (PIECE_VALUES[m.captured] || 0) + (m.promotion ? PIECE_VALUES[m.promotion] : 0);
-                            if (!m.san.includes('+') && standPat + capVal + DELTA_MARGIN < alpha) continue;
-
-                            chessObj.move(m);
-                            const score = quiescence(chessObj, alpha, beta, false, ply + 1);
-                            chessObj.undo();
-
-                            if (score >= beta) return beta;
-                            if (score > alpha) alpha = score;
-                            if (shouldAbort()) break;
-                        }
-                        return alpha;
-                    } else {
-                        if (standPat <= alpha) return alpha;
-                        if (standPat < beta) beta = standPat;
-
-                        const caps = orderMoves(
-                            chessObj.moves({ verbose: true }).filter(m => m.captured || m.promotion),
-                            null,
-                            ply
-                        );
-
-                        for (let i = 0; i < caps.length; i++) {
-                            const m = caps[i];
-                            const capVal = (PIECE_VALUES[m.captured] || 0) + (m.promotion ? PIECE_VALUES[m.promotion] : 0);
-                            if (!m.san.includes('+') && standPat - capVal - DELTA_MARGIN > beta) continue;
-
-                            chessObj.move(m);
-                            const score = quiescence(chessObj, alpha, beta, true, ply + 1);
-                            chessObj.undo();
-
-                            if (score <= alpha) return alpha;
-                            if (score < beta) beta = score;
-                            if (shouldAbort()) break;
-                        }
-                        return beta;
-                    }
-                }
-
-                function pvsSearch(chessObj, depth, alpha, beta, isMaximizing, ply, allowNull = true) {
-                    nodesCount++;
-                    if ((nodesCount & 1023) === 0 && shouldAbort()) {
-                        return evaluateBoard(chessObj, ply);
-                    }
-
-                    const inCheck = chessObj.in_check();
-                    if (inCheck) {
-                        depth += 1;
-                    }
-
-                    if (chessObj.game_over()) {
-                        return evaluateBoard(chessObj, ply);
-                    }
-
-                    if (depth <= 0) {
-                        return quiescence(chessObj, alpha, beta, isMaximizing, ply);
-                    }
-
-                    const key = hash64(chessObj);
-                    const cached = tt.get(key);
-                    if (cached && cached.depth >= depth) {
-                        if (cached.flag === 'EXACT') return cached.score;
-                        if (cached.flag === 'LOWER' && cached.score > alpha) alpha = cached.score;
-                        else if (cached.flag === 'UPPER' && cached.score < beta) beta = cached.score;
-                        if (alpha >= beta) return cached.score;
-                    }
-
-                    if (allowNull && !inCheck && depth >= 3 && Math.abs(beta) < MATE_THRESHOLD) {
-                        const fenParts = chessObj.fen().split(' ');
-                        if (/[NBRQnbrq]/.test(fenParts[0])) {
-                            const nullParts = fenParts.slice();
-                            nullParts[1] = chessObj.turn() === 'w' ? 'b' : 'w';
-                            nullParts[3] = '-';
-                            const nullChess = new Chess();
-                            if (nullChess.load(nullParts.join(' '))) {
-                                const R = depth >= 6 ? 3 : 2;
-                                const nullScore = pvsSearch(nullChess, depth - 1 - R, alpha, beta, isMaximizing, ply + 1, false);
-                                if (isMaximizing && nullScore >= beta) return beta;
-                                if (!isMaximizing && nullScore <= alpha) return alpha;
-                            }
-                        }
-                    }
-
-                    const moves = orderMoves(chessObj.moves({ verbose: true }), cached ? cached.bestMove : null, ply);
-                    const origAlpha = alpha;
-                    const origBeta = beta;
-                    let bestMoveSan = null;
-                    let bestScore = isMaximizing ? -Infinity : Infinity;
-
-                    for (let i = 0; i < moves.length; i++) {
-                        const m = moves[i];
-                        chessObj.move(m);
-
-                        let score;
-                        const isQuiet = !m.captured && !m.promotion && !m.san.includes('+') && !inCheck;
-                        const canLMR = depth >= 3 && i >= 3 && isQuiet;
-
-                        if (i === 0) {
-                            score = pvsSearch(chessObj, depth - 1, alpha, beta, !isMaximizing, ply + 1, true);
-                        } else {
-                            let searchDepth = depth - 1;
-                            if (canLMR) {
-                                const reduction = (depth >= 5 && i >= 7) ? 2 : 1;
-                                searchDepth = Math.max(1, depth - 1 - reduction);
-                            }
-
-                            if (isMaximizing) {
-                                score = pvsSearch(chessObj, searchDepth, alpha, alpha + 1, false, ply + 1, true);
-                                if (canLMR && score > alpha) {
-                                    score = pvsSearch(chessObj, depth - 1, alpha, alpha + 1, false, ply + 1, true);
-                                }
-                                if (score > alpha && score < beta) {
-                                    score = pvsSearch(chessObj, depth - 1, alpha, beta, false, ply + 1, true);
-                                }
-                            } else {
-                                score = pvsSearch(chessObj, searchDepth, beta - 1, beta, true, ply + 1, true);
-                                if (canLMR && score < beta) {
-                                    score = pvsSearch(chessObj, depth - 1, beta - 1, beta, true, ply + 1, true);
-                                }
-                                if (score < beta && score > alpha) {
-                                    score = pvsSearch(chessObj, depth - 1, alpha, beta, true, ply + 1, true);
-                                }
-                            }
-                        }
-
-                        chessObj.undo();
-                        if (shouldAbort()) break;
-
-                        if (isMaximizing) {
-                            if (score > bestScore) {
-                                bestScore = score;
-                                bestMoveSan = m.san;
-                            }
-                            if (score > alpha) alpha = score;
-                            if (beta <= alpha) {
-                                if (!m.captured && ply < 40) {
-                                    killers[ply][1] = killers[ply][0];
-                                    killers[ply][0] = m.san;
-                                    recordHistory(m, depth);
-                                }
-                                break;
-                            }
-                        } else {
-                            if (score < bestScore) {
-                                bestScore = score;
-                                bestMoveSan = m.san;
-                            }
-                            if (score < beta) beta = score;
-                            if (beta <= alpha) {
-                                if (!m.captured && ply < 40) {
-                                    killers[ply][1] = killers[ply][0];
-                                    killers[ply][0] = m.san;
-                                    recordHistory(m, depth);
-                                }
-                                break;
-                            }
-                        }
-                    }
-
-                    const existing = tt.get(key);
-                    if (!existing || existing.depth <= depth) {
-                        let flag = 'EXACT';
-                        if (bestScore <= origAlpha) flag = 'UPPER';
-                        else if (bestScore >= origBeta) flag = 'LOWER';
-                        if (tt.size > 250000) tt.clear();
-                        tt.set(key, { depth, score: bestScore, flag, bestMove: bestMoveSan });
-                    }
-
-                    return bestScore;
-                }
-
-                function extractPV(fen, maxLen = 6) {
-                    const pv = [];
-                    const temp = new Chess(fen);
-                    const seen = new Set();
-                    for (let i = 0; i < maxLen; i++) {
-                        const key = hash64(temp);
-                        if (seen.has(key)) break;
-                        seen.add(key);
-                        const entry = tt.get(key);
-                        if (!entry || !entry.bestMove) break;
-                        const mv = temp.move(entry.bestMove);
-                        if (!mv) break;
-                        pv.push(mv.san);
-                    }
-                    return pv;
-                }
-
-                self.onmessage = function (ev) {
-                    const msg = ev.data || {};
-                    if (msg.type === 'stop') {
-                        stopFlag = true;
-                        return;
-                    }
-                    if (msg.type === 'search') {
-                        stopFlag = false;
-                        nodesCount = 0;
-                        const startTime = performance.now();
-                        const timeLimitMs = Math.max(250, Number(msg.timeLimitMs) || 3000);
-                        deadlineMs = startTime + timeLimitMs;
-                        const maxDepth = Math.max(1, Number(msg.maxDepth) || 8);
-
-                        const rootChess = new Chess(msg.fen);
-                        const isMaximizing = rootChess.turn() === 'w';
-                        const rootMoves = rootChess.moves({ verbose: true });
-
-                        if (rootMoves.length === 0) {
-                            self.postMessage({
-                                type: 'result',
-                                token: msg.token,
-                                topMoves: [],
-                                completedDepth: 0,
-                                nodes: 0,
-                                nps: 0,
-                                elapsed: 0,
-                                stopped: false
-                            });
-                            return;
-                        }
-
-                        let entries = rootMoves.map(m => ({
-                            move: {
-                                from: m.from,
-                                to: m.to,
-                                promotion: m.promotion || null,
-                                san: m.san,
-                                piece: m.piece,
-                                captured: m.captured || null
-                            },
-                            score: isMaximizing ? -Infinity : Infinity,
-                            pv: [m.san]
-                        }));
-
-                        let lastCompletedEntries = entries.map(e => ({ ...e, pv: e.pv.slice() }));
-                        let completedDepth = 0;
-                        let prevBestScore = null;
-
-                        for (let d = 1; d <= maxDepth; d++) {
-                            if (d > 1 && shouldAbort()) break;
-
-                            entries.sort((a, b) => isMaximizing ? (b.score - a.score) : (a.score - b.score));
-                            let iterationAborted = false;
-
-                            const useAspiration = d >= 3 && prevBestScore !== null && Math.abs(prevBestScore) < MATE_THRESHOLD;
-                            const windowDelta = 45;
-
-                            for (let i = 0; i < entries.length; i++) {
-                                if (i > 0 && shouldAbort()) {
-                                    iterationAborted = true;
-                                    break;
-                                }
-
-                                const item = entries[i];
-                                rootChess.move(item.move);
-
-                                let score;
-                                if (useAspiration && i === 0) {
-                                    let alpha = prevBestScore - windowDelta;
-                                    let beta = prevBestScore + windowDelta;
-                                    score = pvsSearch(rootChess, d - 1, alpha, beta, !isMaximizing, 1, true);
-                                    if (!shouldAbort() && (score <= alpha || score >= beta)) {
-                                        score = pvsSearch(rootChess, d - 1, -Infinity, Infinity, !isMaximizing, 1, true);
-                                    }
-                                } else {
-                                    score = pvsSearch(rootChess, d - 1, -Infinity, Infinity, !isMaximizing, 1, true);
-                                }
-
-                                const subPV = extractPV(rootChess.fen(), 5);
-                                rootChess.undo();
-
-                                if (shouldAbort() && i > 0) {
-                                    iterationAborted = true;
-                                    break;
-                                }
-
-                                item.score = score;
-                                item.pv = [item.move.san, ...subPV];
-                            }
-
-                            if (!iterationAborted) {
-                                entries.sort((a, b) => isMaximizing ? (b.score - a.score) : (a.score - b.score));
-                                lastCompletedEntries = entries.map(e => ({ ...e, pv: e.pv.slice() }));
-                                completedDepth = d;
-                                prevBestScore = lastCompletedEntries[0].score;
-                            } else {
-                                break;
-                            }
-                        }
-
-                        const elapsed = Math.max(1, Math.round(performance.now() - startTime));
-                        const nps = Math.round((nodesCount * 1000) / elapsed);
-
-                        self.postMessage({
-                            type: 'result',
-                            token: msg.token,
-                            topMoves: lastCompletedEntries.slice(0, 3),
-                            completedDepth,
-                            nodes: nodesCount,
-                            nps,
-                            elapsed,
-                            stopped: stopFlag
-                        });
-                    }
-                };
-            `;
-
-            const blob = new Blob([workerSource], { type: 'application/javascript' });
-            const url = URL.createObjectURL(blob);
-            ownEngineWorker = new Worker(url);
-            URL.revokeObjectURL(url);
-            return ownEngineWorker;
-        }
-
-        function stopEngineSearch() {
-            activeSearchToken++;
-            if (ownEngineWorker) {
-                ownEngineWorker.postMessage({ type: 'stop' });
-            }
-            if (document.getElementById('engine-mode').value === 'stockfish') {
-                requestServerStop();
-            } else {
-                abortActiveServerSearch();
-            }
-            isCalculating = false;
-            setStopButtonState(false);
-            document.getElementById('engine-thinking').classList.add('hidden');
-            showToast('Cálculo interrompido pelo usuário');
-        }
-
-        async function onEngineModeChange() {
-            const mode = document.getElementById('engine-mode').value;
-
-            if (mode === 'stockfish') {
-                if (ownEngineWorker) {
-                    ownEngineWorker.postMessage({ type: 'stop' });
-                }
-                updateActiveEngineBadge('Stockfish (Conectando...)');
-                const status = await checkStockfishServer();
-
-                if (status.pronto) {
-                    stockfishServerOnline = true;
-                    updateActiveEngineBadge('Stockfish');
-                    showToast('Stockfish original conectado ao servidor!');
-                } else {
-                    updateActiveEngineBadge('Stockfish offline (Motor Próprio)', true);
-                    showToast(status.erro || 'Servidor Stockfish inacessível. Usando Motor Próprio.', true);
-                }
-            } else {
-                requestServerStop();
-                updateActiveEngineBadge('Motor Próprio');
-            }
-
-            triggerEngineAnalysis();
         }
 
 
@@ -1402,7 +758,7 @@
 
             const tempChess = new Chess(fen);
             const legal = tempChess.moves({ verbose: true }).find(
-                m => m.from === from && m.to === to && (!promo || m.promotion === promo)
+                m => m.from === from && m.to === to && m.promotion === promo
             );
             if (!legal) return null;
 
@@ -1441,9 +797,10 @@
             const base = uciMoveToEntry(fen, item.uci, 0, null);
             if (!base) return null;
 
-            let score = 0;
-            if (typeof item.mate === 'number') {
-                const distance = Math.max(1, Math.abs(item.mate) * 2 - 1);
+            let score = null;
+            if (item.mate) {
+                const ownMate = item.mateUci != null ? item.mateUci > 0 : (item.mate > 0) === (fen.split(' ')[1] === 'w');
+                const distance = Math.abs(item.mate)*2 - Number(ownMate);
                 score = item.mate > 0 ? (MATE_SCORE - distance) : -(MATE_SCORE - distance);
             } else if (typeof item.scoreCp === 'number') {
                 score = item.scoreCp;
@@ -1458,107 +815,7 @@
             return base;
         }
 
-        /**
-         * Chama POST /api/analisar no backend Node (Stockfish original).
-         * Em caso de falha, cai automaticamente no Motor Próprio local.
-         */
-        function runStockfishServerSearch(fen, timeLimitMs, maxDepth, token, onDone, onFallback) {
-            const startedAt = performance.now();
 
-            if (activeAbortController) {
-                try { activeAbortController.abort(); } catch (e) {}
-                activeAbortController = null;
-            }
-
-            const controller = new AbortController();
-            activeAbortController = controller;
-            let settled = false;
-
-            const fallback = (reason) => {
-                if (settled || token !== activeSearchToken) return;
-                settled = true;
-                if (activeAbortController === controller) activeAbortController = null;
-                updateActiveEngineBadge('Fallback (Motor Próprio)', true);
-                showToast(reason || 'Stockfish indisponível: usando Motor Próprio.', true);
-                onFallback();
-            };
-
-            fetch(`${ENGINE_API_BASE}/api/analisar`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    fen,
-                    tempoMs: timeLimitMs,
-                    profundidade: maxDepth
-                }),
-                signal: controller.signal
-            })
-                .then(async (resp) => {
-                    let data = {};
-                    try { data = await resp.json(); } catch (e) {}
-
-                    if (settled || token !== activeSearchToken) return;
-
-                    if (!resp.ok) {
-                        throw new Error(data.erro || `HTTP ${resp.status}`);
-                    }
-
-                    const topMoves = (Array.isArray(data.top3) ? data.top3 : [])
-                        .map(item => serverItemToEntry(fen, item))
-                        .filter(Boolean);
-
-                    if (topMoves.length === 0) {
-                        throw new Error(data.erro || 'O Stockfish não retornou lances válidos.');
-                    }
-
-                    settled = true;
-                    if (activeAbortController === controller) activeAbortController = null;
-                    stockfishServerOnline = true;
-                    if (data.motor) stockfishServerName = data.motor;
-
-                    const stats = data.estatisticas || {};
-                    updateActiveEngineBadge('Stockfish');
-                    onDone({
-                        topMoves,
-                        completedDepth: stats.profundidade || 1,
-                        nodes: stats.nos || 0,
-                        nps: stats.nosPorSegundo || 0,
-                        elapsed: stats.tempoGasto || Math.round(performance.now() - startedAt),
-                        stopped: !!data.parado
-                    });
-                })
-                .catch((err) => {
-                    if (err && err.name === 'AbortError') return;
-                    if (settled || token !== activeSearchToken) return;
-                    fallback(`Servidor Stockfish indisponível (${err.message}). Usando Motor Próprio.`);
-                });
-        }
-
-
-        function runOwnEngineWorkerSearch(fen, maxDepth, timeLimitMs, token, onDone) {
-            if (document.getElementById('engine-mode').value !== 'stockfish') {
-                updateActiveEngineBadge('Motor Próprio');
-            }
-            const worker = getOrCreateOwnWorker();
-            worker.onmessage = function (ev) {
-                const data = ev.data;
-                if (!data || data.type !== 'result' || data.token !== token) return;
-                onDone(data);
-            };
-            worker.postMessage({
-                type: 'search',
-                token,
-                fen,
-                maxDepth,
-                timeLimitMs
-            });
-        }
-
-        /**
-         * ============================================================================
-         * RENDERIZAÇÃO DO TABULEIRO E SETAS TÁTICAS
-         * ============================================================================
-         */
         function renderBoard() {
             const boardEl = document.getElementById('chess-board');
             boardEl.innerHTML = '';
@@ -1569,8 +826,8 @@
             const inCheck = game.in_check();
             const currentTurn = game.turn();
 
-            const highlightMove = previewMove || (currentTurn === playerColor ? currentBestMove : null);
-            const isOpponentTurn = (currentTurn !== playerColor && !game.game_over());
+            const highlightMove = previewMove || currentBestMove;
+            const isOpponentTurn = opponentTurn() && !game.game_over();
 
             for (let rIdx = 0; rIdx < 8; rIdx++) {
                 for (let cIdx = 0; cIdx < 8; cIdx++) {
@@ -1629,7 +886,6 @@
 
                         wrapper.addEventListener('dragstart', (e) => {
                             e.dataTransfer.setData('text/plain', sqName);
-                            handleSquareClick(sqName, true);
                         });
 
                         sqDiv.appendChild(wrapper);
@@ -1675,7 +931,7 @@
                 </defs>
             `;
 
-            const isPlayerTurn = (game.turn() === playerColor);
+            const isPlayerTurn = !opponentTurn();
             const primaryMove = previewMove || (isPlayerTurn ? currentBestMove : null);
             if (!primaryMove) return;
 
@@ -1743,7 +999,7 @@
          * ============================================================================
          */
         function handleSquareClick(sqName, isDragStart = false) {
-            if (game.game_over()) return;
+            if (!canMove()) return;
 
             const piece = game.get(sqName);
             const turn = game.turn();
@@ -1768,6 +1024,7 @@
         }
 
         function attemptMove(from, to) {
+            if (!canMove()) return;
             const moves = game.moves({ square: from, verbose: true });
             const valid = moves.find(m => m.to === to);
             if (!valid) {
@@ -1787,6 +1044,7 @@
         }
 
         function executeMove(moveObj) {
+            if (!canMove()) return false;
             const result = game.move(moveObj);
             if (!result) return;
 
@@ -1802,8 +1060,8 @@
                 playSound('move');
             }
 
-            renderBoard();
-            checkGameEndOrAnalyze();
+            triggerEngineAnalysis();
+            return true;
         }
 
         function openPromotionModal(color) {
@@ -1828,154 +1086,9 @@
             modal.classList.remove('hidden');
         }
 
-        /**
-         * ============================================================================
-         * ORQUESTRAÇÃO DA ENGINE, AVALIAÇÃO E RELATÓRIO GRANDE MESTRE
-         * ============================================================================
-         */
-        function checkGameEndOrAnalyze() {
-            if (game.game_over()) {
-                currentBestMove = null;
-                secondBestMove = null;
-                renderBoard();
-                displayGameOverState();
-                return;
-            }
-            triggerEngineAnalysis();
-        }
-
-        function isMoveStrictlyLegal(fen, moveItem) {
-            if (!moveItem || !moveItem.from || !moveItem.to) return false;
-            const testChess = new Chess(fen);
-            const legalList = testChess.moves({ verbose: true });
-            const match = legalList.find(
-                m => m.from === moveItem.from &&
-                     m.to === moveItem.to &&
-                     (!moveItem.promotion || m.promotion === moveItem.promotion)
-            );
-            return !!match;
-        }
-
-        function triggerEngineAnalysis() {
-            if (game.game_over()) return;
-
-            const isPlayerTurn = (game.turn() === playerColor);
-            const recBox = document.getElementById('recommendation-box');
-            const oppAlert = document.getElementById('opponent-turn-alert');
-            const thinkingBar = document.getElementById('engine-thinking');
-
-            if (isPlayerTurn) {
-                recBox.classList.remove('hidden');
-                oppAlert.classList.add('hidden');
-            } else {
-                recBox.classList.add('hidden');
-                oppAlert.classList.remove('hidden');
-            }
-
-            const token = ++activeSearchToken;
-            isCalculating = true;
-            setStopButtonState(true);
-            thinkingBar.classList.remove('hidden');
-
-            const fen = game.fen();
-            const maxDepth = parseInt(document.getElementById('engine-depth').value, 10) || 8;
-            const timeLimitMs = parseInt(document.getElementById('engine-time-limit').value, 10) || 3000;
-            const mode = document.getElementById('engine-mode').value;
-
-            const fenPrefix = fen.split(' ').slice(0, 4).join(' ');
-            const bookMoves = GM_OPENING_BOOK[fenPrefix] || null;
-
-            const finalizeSearchResult = (rawResult) => {
-                if (token !== activeSearchToken) return;
-                isCalculating = false;
-                setStopButtonState(false);
-                thinkingBar.classList.add('hidden');
-
-                let topMoves = Array.isArray(rawResult.topMoves) ? rawResult.topMoves.slice(0, 3) : [];
-                let bookEntry = null;
-
-                topMoves = topMoves.filter(item => item && item.move && isMoveStrictlyLegal(fen, item.move));
-
-                if (topMoves.length === 0) {
-                    const legalCheck = new Chess(fen);
-                    const fallbackLegal = legalCheck.moves({ verbose: true });
-                    if (fallbackLegal.length > 0) {
-                        const m = fallbackLegal[0];
-                        topMoves.push({
-                            move: {
-                                from: m.from,
-                                to: m.to,
-                                promotion: m.promotion || null,
-                                san: m.san,
-                                piece: m.piece,
-                                captured: m.captured || null
-                            },
-                            score: 0,
-                            pv: [m.san]
-                        });
-                    }
-                }
-
-                if (bookMoves && mode === 'own') {
-                    const matchedBook = topMoves.find(tm => bookMoves.some(bm => bm.san === tm.move.san));
-                    if (matchedBook) {
-                        bookEntry = bookMoves.find(bm => bm.san === matchedBook.move.san) || null;
-                    }
-                }
-
-                if (topMoves.length > 0) {
-                    const best = topMoves[0];
-                    currentBestMove = {
-                        from: best.move.from,
-                        to: best.move.to,
-                        promotion: best.move.promotion,
-                        san: best.move.san,
-                        piece: best.move.piece,
-                        captured: best.move.captured,
-                        score: best.score,
-                        pv: best.pv,
-                        bookInfo: bookEntry
-                    };
-
-                    if (topMoves.length > 1) {
-                        const sec = topMoves[1];
-                        secondBestMove = {
-                            from: sec.move.from,
-                            to: sec.move.to,
-                            promotion: sec.move.promotion,
-                            san: sec.move.san
-                        };
-                    } else {
-                        secondBestMove = null;
-                    }
-
-                    updateTacticalUI({
-                        topMoves,
-                        completedDepth: rawResult.completedDepth || 1,
-                        nodes: rawResult.nodes || 0,
-                        nps: rawResult.nps || 0,
-                        elapsed: rawResult.elapsed || 0,
-                        bookEntry
-                    });
-                    renderBoard();
-                }
-            };
-
-            if (mode === 'stockfish') {
-                runStockfishServerSearch(
-                    fen,
-                    timeLimitMs,
-                    maxDepth,
-                    token,
-                    finalizeSearchResult,
-                    () => runOwnEngineWorkerSearch(fen, maxDepth, timeLimitMs, token, finalizeSearchResult)
-                );
-            } else {
-                runOwnEngineWorkerSearch(fen, maxDepth, timeLimitMs, token, finalizeSearchResult);
-            }
-        }
 
         function formatScore(scoreCp) {
+            if (!Number.isFinite(scoreCp)) return 'indisponível';
             if (Math.abs(scoreCp) >= MATE_THRESHOLD) {
                 const plyDistance = Math.max(1, MATE_SCORE - Math.abs(scoreCp));
                 const movesToMate = Math.max(1, Math.ceil(plyDistance / 2));
@@ -2005,32 +1118,48 @@
             if (bookInfo) return bookInfo.tag;
             if (moveObj.san.includes('#')) return 'Xeque-mate forçado';
             if (moveObj.san.includes('+')) return 'Ataque ao Rei';
-            if (moveObj.captured) return 'Ganha material';
+            if (moveObj.captured) return 'Captura';
             if (moveObj.san === 'O-O' || moveObj.san === 'O-O-O') return 'Segurança do Rei';
             if (['d4', 'e4', 'd5', 'e5', 'c4', 'f4'].includes(moveObj.to)) return 'Controle do centro';
             if (Math.abs(scoreCp) >= MATE_THRESHOLD) return 'Mate forçado';
-            if (Math.abs(scoreCp) > 220) return 'Vantagem decisiva';
+            if (Math.abs(scoreCp) > 220) return scoreCp>0?'Vantagem das brancas':'Vantagem das pretas';
             return 'Desenvolvimento tático';
         }
 
         function generateTacticalReasoning(moveObj, scoreCp, bookInfo) {
+            if (moveObj.san.endsWith('#')) return 'Xeque-mate: o rei não tem defesa legal.';
+            if (Math.abs(scoreCp) >= MATE_THRESHOLD) {
+                const winner = scoreCp>0?'Brancas':'Pretas';
+                const n = Math.ceil((MATE_SCORE-Math.abs(scoreCp))/2);
+                return `${winner} dão mate em ${n}. `+((scoreCp>0)===(playerColor==='w')?'Siga a variante e confira cada resposta.':'Esta defesa prolonga a resistência.');
+            }
             if (bookInfo) return bookInfo.reason;
-            if (moveObj.san.includes('#')) return 'XEQUE-MATE! Finalize a partida imediatamente.';
-            if (moveObj.san.includes('+')) return 'Aplica XEQUE forçando o Rei inimigo a perder tempo ou material.';
-            if (moveObj.san === 'O-O' || moveObj.san === 'O-O-O') return 'Protege seu Rei e conecta suas Torres para o meio-jogo.';
+            if (moveObj.promotion) return `Transforma o peão em ${PIECE_NAMES_PT[moveObj.promotion]} em ${moveObj.to}.`;
+            if (moveObj.san.includes('+')) return 'Dá xeque. O adversário precisa eliminar o ataque ao rei.';
+            if (moveObj.san.startsWith('O-O')) return 'Retira o rei do centro e ativa a torre.';
             if (moveObj.captured) {
-                return `Ganha vantagem material capturando o(a) ${PIECE_NAMES_PT[moveObj.captured]} adversário(a).`;
+                const line = new Chess(game.fen());
+                line.move(moveObj);
+                const recapture=line.moves({verbose:true}).find(m=>m.to===moveObj.to && m.captured);
+                return `Captura ${PIECE_NAMES_PT[moveObj.captured]} em ${moveObj.to}.` +
+                    (recapture?` Uma recaptura possível é ${recapture.san}.`:'');
             }
             if (['d4', 'e4', 'd5', 'e5', 'c4', 'f4'].includes(moveObj.to)) {
                 return 'Controla casas centrais críticas e restringe a mobilidade do oponente.';
             }
-            if (Math.abs(scoreCp) >= MATE_THRESHOLD) {
-                return 'Entra em linha forçada de xeque-mate.';
-            }
-            if (Math.abs(scoreCp) > 250) {
-                return 'Mantém pressão decisiva e consolida sua vantagem posicional.';
-            }
-            return 'Desenvolve suas forças em harmonia preparando o próximo ataque.';
+            if (game.in_check()) return 'Elimina o xeque ao rei.';
+            if (moveObj.piece==='p') return `Avança o peão para ${moveObj.to} e muda as casas que ele controla.`;
+            const line = new Chess(game.fen());
+            line.move(moveObj);
+            const fields=line.fen().split(' ');
+            fields[1]=game.turn();
+            fields[3]='-';
+            const targets=new Chess(fields.join(' ')).moves({square:moveObj.to,verbose:true});
+            const attack=targets.find(m=>m.captured);
+            if(attack) return `Em ${moveObj.to}, a peça ataca ${PIECE_NAMES_PT[attack.captured]} em ${attack.to}.`;
+            const center=targets.filter(m=>['e4','d4','d5','e5'].includes(m.to)).map(m=>m.to);
+            if(center.length) return `A partir de ${moveObj.to}, a peça controla ${center.join(' e ')} no centro.`;
+            return `Reposiciona ${PIECE_NAMES_PT[moveObj.piece]} em ${moveObj.to}. Confira a continuação prevista abaixo.`;
         }
 
         function updateTacticalUI(analysis) {
@@ -2039,9 +1168,9 @@
 
             updateEvalBar(best.score);
 
-            document.getElementById('tactical-tag').textContent = getTacticalTag(best.move, best.score, analysis.bookEntry);
+            document.getElementById('tactical-tag').textContent = analysis.reason==='lance obrigatório'?'Lance obrigatório':getTacticalTag(best.move, best.score, analysis.bookEntry);
             document.getElementById('best-move-headline').textContent = describeMoveInPortuguese(best.move);
-            document.getElementById('best-move-detail').textContent = generateTacticalReasoning(best.move, best.score, analysis.bookEntry);
+            document.getElementById('best-move-detail').textContent = analysis.reason==='lance obrigatório'?'É a única jogada legal nesta posição.':generateTacticalReasoning(best.move, best.score, analysis.bookEntry);
             document.getElementById('best-move-san').textContent = best.move.san;
             document.getElementById('eval-badge').textContent = `Avaliação: ${scoreStr}`;
             document.getElementById('nodes-searched').textContent = `${analysis.nodes.toLocaleString('pt-BR')} nós • ${analysis.nps.toLocaleString('pt-BR')} nós/s`;
@@ -2082,18 +1211,20 @@
                     </span>
                 `;
 
-                row.addEventListener('mouseenter', () => {
+                const job = currentBestMove.job;
+                const preview = () => {
+                    if (!suggestionValid({...item.move,job})) return;
                     previewMove = item.move;
+                    document.getElementById('pv-line').textContent = item.pv.join(' → ');
                     renderBoard();
-                });
+                };
+                row.addEventListener('mouseenter', preview);
+                row.addEventListener('click', preview);
                 row.addEventListener('mouseleave', () => {
+                    if (!suggestionValid({...item.move,job})) return;
                     previewMove = null;
+                    document.getElementById('pv-line').textContent = best.pv.join(' → ');
                     renderBoard();
-                });
-                row.addEventListener('click', () => {
-                    if (game.turn() === playerColor) {
-                        executeMove({ from: item.move.from, to: item.move.to, promotion: item.move.promotion });
-                    }
                 });
 
                 topList.appendChild(row);
@@ -2134,9 +1265,9 @@
             const myPerspectiveScore = playerColor === 'w' ? bestItem.score : -bestItem.score;
             let strategicHint = '';
             if (myPerspectiveScore >= 180) {
-                strategicHint = ' Você está em vantagem: priorize trocas de peças e simplificação para vencer o final!';
+                strategicHint = ' Avalie trocas que preservem sua vantagem.';
             } else if (myPerspectiveScore <= -180) {
-                strategicHint = ' Você está em desvantagem: evite trocas, crie complicações e busque contra-ataque ao Rei!';
+                strategicHint = ' A avaliação favorece o adversário. Confira as ameaças antes de responder.';
             }
 
             return { watchText, strategicHint };
@@ -2149,6 +1280,8 @@
             const openingBadge = document.getElementById('gm-opening-name');
             if (analysis.bookEntry && analysis.bookEntry.opening) {
                 openingBadge.textContent = analysis.bookEntry.opening;
+            } else if (game.board().flat().filter(Boolean).length<=8) {
+                openingBadge.textContent = 'Final de partida';
             } else if (game.history().length <= 10) {
                 openingBadge.textContent = 'Fase de Abertura';
             } else if (game.history().length <= 45) {
@@ -2160,13 +1293,14 @@
             document.getElementById('gm-1-best').textContent = `${best.move.san} (${describeMoveInPortuguese(best.move)})`;
 
             const alts = analysis.topMoves.slice(1).map(item => `${item.move.san} (${formatScore(item.score)})`);
-            document.getElementById('gm-2-alts').textContent = alts.length > 0 ? alts.join('  |  ') : 'Lance único forçado';
+            document.getElementById('gm-2-alts').textContent = alts.length > 0 ? alts.join('  |  ') : 'Sem outras variantes';
 
             const { watchText, strategicHint } = detectOpponentThreatsAndStyle(best);
-            const baseReason = generateTacticalReasoning(best.move, best.score, analysis.bookEntry);
-            document.getElementById('gm-3-why').textContent = baseReason + strategicHint;
+            const baseReason = analysis.reason==='lance obrigatório' ? 'Único lance legal.' : generateTacticalReasoning(best.move, best.score, analysis.bookEntry);
+            document.getElementById('gm-3-why').textContent = baseReason + (Math.abs(best.score)>=MATE_THRESHOLD?"":strategicHint);
 
-            document.getElementById('gm-4-watch').textContent = watchText;
+            document.getElementById('gm-4-watch').textContent = best.move.san.endsWith('#')?'Não há resposta legal.':
+                best.pv[1]?`Resposta prevista: ${best.pv[1]}. ${best.pv[2]?'Continuação possível: '+best.pv[2]+'.':''}`:watchText;
 
             const planMoves = (best.pv || [best.move.san]).slice(0, 5).join(' → ');
             document.getElementById('gm-5-plan').textContent = planMoves || best.move.san;
@@ -2189,46 +1323,14 @@
                 barWhite.style.height = `${blackPct}%`;
             }
 
-            const label = formatScore(scoreCp).replace('+', '');
+            const label = scoreCp==null?'':Math.abs(scoreCp)===MATE_SCORE?'#':formatScore(scoreCp).replace('+', '');
             document.getElementById('eval-text-top').textContent = scoreCp < 0 ? label : '';
             document.getElementById('eval-text-bottom').textContent = scoreCp >= 0 ? label : '';
         }
 
-        function displayGameOverState() {
-            const recBox = document.getElementById('recommendation-box');
-            const oppAlert = document.getElementById('opponent-turn-alert');
-            recBox.classList.remove('hidden');
-            oppAlert.classList.add('hidden');
 
-            let title = 'Fim de Jogo!';
-            let detail = 'A partida foi encerrada.';
-
-            if (game.in_checkmate()) {
-                const winner = game.turn() === 'w' ? 'Pretas' : 'Brancas';
-                const playerWon = (game.turn() !== playerColor);
-                title = playerWon ? 'VITÓRIA POR XEQUE-MATE!' : 'DERROTA POR XEQUE-MATE';
-                detail = `As ${winner} aplicaram xeque-mate. Clique em "Nova Partida" para jogar novamente.`;
-            } else if (game.in_stalemate()) {
-                title = 'EMPATE POR AFOGAMENTO';
-                detail = 'O jogador da vez não possui lances legais e não está em xeque.';
-            } else if (game.in_draw()) {
-                title = 'EMPATE TÉCNICO';
-                detail = 'Empate por insuficiência material, repetição ou regra dos 50 lances.';
-            }
-
-            document.getElementById('action-subtitle').textContent = 'Resultado Oficial:';
-            document.getElementById('best-move-headline').textContent = title;
-            document.getElementById('best-move-detail').textContent = detail;
-            document.getElementById('best-move-san').textContent = 'FIM';
-        }
-
-        /**
-         * ============================================================================
-         * CONTROLES DE JOGADOR, HISTÓRICO E UTILITÁRIOS
-         * ============================================================================
-         */
         function applyRecommendedMove() {
-            if (!currentBestMove || game.turn() !== playerColor) {
+            if (!suggestionValid()) {
                 showToast('Aguarde sua vez ou registre o lance do oponente primeiro.', true);
                 return;
             }
@@ -2254,7 +1356,6 @@
                 btnW.className = 'px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all text-slate-400 hover:text-white';
             }
 
-            renderBoard();
             triggerEngineAnalysis();
             showToast(`Você agora joga com as ${color === 'w' ? 'BRANCAS' : 'PRETAS'}`);
         }
@@ -2264,88 +1365,10 @@
             renderBoard();
         }
 
-        function undoLastMove() {
-            const undone = game.undo();
-            if (!undone) {
-                showToast('Não há lances para desfazer.', true);
-                return;
-            }
-            selectedSquare = null;
-            legalMovesForSelected = [];
-            previewMove = null;
-            renderBoard();
-            triggerEngineAnalysis();
-            showToast('Último lance desfeito');
-        }
-
-        function resetGame() {
-            activeSearchToken++;
-            game.reset();
-            selectedSquare = null;
-            legalMovesForSelected = [];
-            previewMove = null;
-            notifyNewGameToServer();
-            renderBoard();
-            triggerEngineAnalysis();
-            showToast('Tabuleiro reiniciado! Boa sorte.');
-        }
-
-        function updateStatusHeaders() {
-            const isPlayerWhite = playerColor === 'w';
-            const oppColorName = isPlayerWhite ? 'Pretas' : 'Brancas';
-            const myColorName = isPlayerWhite ? 'Brancas' : 'Pretas';
-
-            document.getElementById('player-label').textContent = `Você (${myColorName})`;
-            document.getElementById('opponent-label').textContent = `Oponente (${oppColorName})`;
-
-            const isPlayerTurn = game.turn() === playerColor;
-            document.getElementById('turn-badge-player').classList.toggle('hidden', !isPlayerTurn);
-            document.getElementById('turn-badge-opponent').classList.toggle('hidden', isPlayerTurn);
-
-            const banner = document.getElementById('dynamic-turn-banner');
-            const iconBox = document.getElementById('banner-icon-box');
-            const title = document.getElementById('banner-title');
-            const subtitle = document.getElementById('banner-subtitle');
-            const quickBtn = document.getElementById('banner-quick-apply');
-
-            if (game.game_over()) {
-                banner.className = 'w-full max-w-[590px] mb-3 rounded-2xl border p-3.5 transition-all duration-300 shadow-lg bg-slate-900 border-slate-700';
-                iconBox.className = 'w-10 h-10 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-slate-300 shrink-0 text-lg';
-                iconBox.innerHTML = '<i class="fa-solid fa-flag-checkered"></i>';
-                title.className = 'text-xs sm:text-sm font-extrabold uppercase tracking-wide text-slate-200';
-                title.textContent = '🏁 PARTIDA ENCERRADA';
-                subtitle.textContent = 'Clique em "Nova Partida" para iniciar outro duelo.';
-                quickBtn.classList.add('hidden');
-            } else if (isPlayerTurn) {
-                banner.className = 'w-full max-w-[590px] mb-3 rounded-2xl border p-3.5 transition-all duration-300 shadow-lg bg-emerald-950/65 border-emerald-500/60';
-                iconBox.className = 'w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 shrink-0 text-lg';
-                iconBox.innerHTML = '<i class="fa-solid fa-bullseye"></i>';
-                title.className = 'text-xs sm:text-sm font-extrabold uppercase tracking-wide text-emerald-300';
-                title.textContent = '🎯 SUA VEZ! A IA calculou o melhor golpe para você vencer:';
-                subtitle.textContent = currentBestMove
-                    ? `Jogue ${describeMoveInPortuguese(currentBestMove)} (seta verde no tabuleiro).`
-                    : 'Calculando a melhor resposta tática...';
-                quickBtn.classList.remove('hidden');
-            } else {
-                banner.className = 'w-full max-w-[590px] mb-3 rounded-2xl border p-3.5 transition-all duration-300 shadow-lg bg-amber-950/65 border-amber-500/60';
-                iconBox.className = 'w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 shrink-0 text-lg animate-pulse';
-                iconBox.innerHTML = '<i class="fa-solid fa-hand-pointer"></i>';
-                title.className = 'text-xs sm:text-sm font-extrabold uppercase tracking-wide text-amber-300';
-                title.textContent = `⚠️ VEZ DO OPONENTE (${oppColorName.toUpperCase()}): Mova no tabuleiro a peça que ele jogou!`;
-                subtitle.textContent = game.history().length === 0
-                    ? 'Seu adversário joga primeiro de Brancas. Clique na peça que ele moveu!'
-                    : 'Clique ou arraste a peça do seu inimigo para ver seu próximo golpe vencedor.';
-                quickBtn.classList.add('hidden');
-            }
-        }
 
         function updateMaterialAndCaptures() {
             const board = game.board();
-            const counts = {
-                w: { p: 0, n: 0, b: 0, r: 0, q: 0 },
-                b: { p: 0, n: 0, b: 0, r: 0, q: 0 }
-            };
-            const initial = { p: 8, n: 2, b: 2, r: 2, q: 1 };
+            const captures = game.history({verbose:true}).filter(m=>m.captured);
             const matVal = { p: 1, n: 3, b: 3, r: 5, q: 9 };
 
             let wScore = 0;
@@ -2355,7 +1378,6 @@
                 for (let c = 0; c < 8; c++) {
                     const p = board[r][c];
                     if (p && p.type !== 'k') {
-                        counts[p.color][p.type]++;
                         if (p.color === 'w') wScore += matVal[p.type];
                         else bScore += matVal[p.type];
                     }
@@ -2366,7 +1388,7 @@
                 const lostColor = byColor === 'w' ? 'b' : 'w';
                 let html = '';
                 ['q', 'r', 'b', 'n', 'p'].forEach(t => {
-                    const capturedCount = Math.max(0, initial[t] - counts[lostColor][t]);
+                    const capturedCount = captures.filter(m=>m.color===byColor && m.captured===t).length;
                     for (let i = 0; i < capturedCount; i++) {
                         html += `<span class="inline-flex items-center justify-center w-4 h-4">${renderPieceMarkup(lostColor, t, 'w-3.5 h-3.5 !text-xs')}</span>`;
                     }
@@ -2374,11 +1396,11 @@
                 return html;
             };
 
-            const oppColor = playerColor === 'w' ? 'b' : 'w';
-            document.getElementById('captured-by-player').innerHTML = renderCapturedIcons(playerColor);
+            const oppColor = boardOrientation === 'w' ? 'b' : 'w';
+            document.getElementById('captured-by-player').innerHTML = renderCapturedIcons(boardOrientation);
             document.getElementById('captured-by-opponent').innerHTML = renderCapturedIcons(oppColor);
 
-            const diff = playerColor === 'w' ? (wScore - bScore) : (bScore - wScore);
+            const diff = boardOrientation === 'w' ? (wScore - bScore) : (bScore - wScore);
             document.getElementById('material-diff-bottom').textContent = diff > 0 ? `+${diff}` : '';
             document.getElementById('material-diff-top').textContent = diff < 0 ? `+${Math.abs(diff)}` : '';
         }
@@ -2392,14 +1414,15 @@
                 return;
             }
 
+            if (moves[0].color==='b') moves.unshift(null);
             let html = '';
             for (let i = 0; i < moves.length; i += 2) {
-                const moveNum = Math.floor(i / 2) + 1;
+                const moveNum = Math.floor(i / 2) + Number(initialFen.split(' ')[5]);
                 const wMove = moves[i];
                 const bMove = moves[i + 1];
 
-                const wRole = playerColor === 'w' ? 'Você (IA)' : 'Oponente';
-                const bRole = playerColor === 'b' ? 'Você (IA)' : 'Oponente';
+                const wRole = playerColor==='w'?'Você':'Oponente';
+                const bRole = playerColor==='b'?'Você':'Oponente';
 
                 const wText = wMove ? `${wRole}: ${wMove.from} → ${wMove.to} (${wMove.san})` : '';
                 const bText = bMove ? `${bRole}: ${bMove.from} → ${bMove.to} (${bMove.san})` : '...';
@@ -2443,121 +1466,13 @@
         }
 
         // ------------------------------------------------------------------
-        // Validação de FEN no importador (mesmas regras do backend):
-        //  - chess.js (estrutura);
-        //  - exatamente um rei de cada cor;
-        //  - nenhum peão na 1ª ou 8ª fileira;
-        //  - o lado que NÃO joga não pode estar em xeque.
-        // ------------------------------------------------------------------
-        function swapFenColors(fen) {
-            const parts = String(fen).trim().split(/\s+/);
-            if (parts.length < 4) return null;
-
-            const swapCase = (texto) => texto.replace(/[a-zA-Z]/g, (c) =>
-                c === c.toLowerCase() ? c.toUpperCase() : c.toLowerCase()
-            );
-
-            // Inverte as fileiras e troca as cores, mantendo o lado da vez:
-            // no espelho, ele é o lado que NÃO joga no original.
-            const rows = parts[0].split('/').reverse().map(swapCase);
-            const turn = parts[1];
-
-            // Roque/passant não influenciam no xeque; '-' evita FEN inválida.
-            return [rows.join('/'), turn, '-', '-', parts[4] || '0', parts[5] || '1'].join(' ');
-        }
-
-        function validarFenCompleto(fen) {
-            const estrutural = game.validate_fen(fen);
-            if (!estrutural.valid) {
-                return { valid: false, motivo: 'FEN inválido! Verifique a notação.' };
-            }
-
-            const temp = new Chess();
-            if (temp.load(fen) === false) {
-                return { valid: false, motivo: 'FEN inválido! Verifique a notação.' };
-            }
-
-            // Lê a FEN crua: o chess.js descarta reis duplicados silenciosamente.
-            const rows = String(fen).trim().split(/\s+/)[0].split('/');
-            let reisBrancos = 0;
-            let reisPretos = 0;
-
-            for (let row = 0; row < rows.length; row++) {
-                for (const ch of rows[row]) {
-                    if (ch === 'K') {
-                        reisBrancos++;
-                    } else if (ch === 'k') {
-                        reisPretos++;
-                    } else if ((ch === 'P' || ch === 'p') && (row === 0 || row === 7)) {
-                        return { valid: false, motivo: 'FEN inválido: peão na 1ª ou 8ª fileira.' };
-                    }
-                }
-            }
-
-            if (reisBrancos !== 1 || reisPretos !== 1) {
-                return { valid: false, motivo: 'FEN inválido: é necessário exatamente um rei de cada cor.' };
-            }
-
-            const espelhada = swapFenColors(fen);
-            if (espelhada) {
-                const tempEspelhado = new Chess();
-                if (tempEspelhado.load(espelhada) !== false && tempEspelhado.in_check()) {
-                    return { valid: false, motivo: 'FEN inválido: o lado que não joga está em xeque.' };
-                }
-            }
-
-            return { valid: true, motivo: '' };
-        }
-
         function loadFenPosition() {
-            const fen = document.getElementById('fen-input').value.trim();
-            const validacao = validarFenCompleto(fen);
-            if (!validacao.valid) {
-                showToast(validacao.motivo, true);
-                return;
-            }
-            activeSearchToken++;
-            game.load(fen);
-            selectedSquare = null;
-            legalMovesForSelected = [];
-            previewMove = null;
-            notifyNewGameToServer();
-            closeFenModal();
-            renderBoard();
-            triggerEngineAnalysis();
-            showToast('Posição FEN carregada com sucesso!');
+            try {
+                replaceGame(Rules.position(el('fen-input').value.trim()));
+                closeFenModal();
+            } catch(e) { showToast(e.message,true); }
         }
-
-        window.onload = async function () {
-            checkEnvironmentNotices();
-            renderBoard();
-
-            // Se o servidor Stockfish estiver pronto, já inicia nele (motor nativo).
-            // Em produção (http/https) o próprio backend entrega esta página, mas
-            // na primeira visita o serviço pode estar "acordando" e o Stockfish
-            // ainda inicializando. Por isso tentamos algumas vezes antes de cair
-            // no Motor Próprio (fallback em JS).
-            const podeAguardar = window.location.protocol === 'http:' || window.location.protocol === 'https:';
-            const maxTentativas = podeAguardar ? 8 : 1;
-            const esperas = [600, 1200, 1800, 2400, 3000, 3000, 3000];
-
-            for (let tentativa = 0; tentativa < maxTentativas; tentativa++) {
-                const status = await checkStockfishServer();
-                if (status && status.pronto) {
-                    const sel = document.getElementById('engine-mode');
-                    if (sel) sel.value = 'stockfish';
-                    stockfishServerOnline = true;
-                    updateActiveEngineBadge(status.motor || 'Stockfish');
-                    break;
-                }
-                if (podeAguardar && tentativa < maxTentativas - 1) {
-                    updateActiveEngineBadge('Conectando ao Stockfish…', true);
-                    await new Promise(resolve => setTimeout(resolve, esperas[tentativa] || 3000));
-                }
-            }
-
-            triggerEngineAnalysis();
-        };
     </script>
+    <script src="/play.js"></script>
 </body>
 </html>

@@ -1,21 +1,6 @@
 'use strict';
 
-/**
- * ============================================================================
- * XADREZ MESTRE AI — BACKEND STOCKFISH (Node.js + Express)
- * ============================================================================
- * Executa o executável oficial do Stockfish (C++) via child_process.spawn,
- * falando UCI puro. Fornece:
- *
- *   GET  /api/status        -> estado do motor / fila
- *   POST /api/analisar      -> { fen, tempoMs, profundidade } -> top3 + estatísticas
- *   POST /api/parar         -> interrompe a análise em andamento (comando UCI stop)
- *   POST /api/nova-partida  -> envia ucinewgame ao motor
- *   GET  /                  -> serve o frontend (mesmo arquivo HTML)
- *
- * O motor é iniciado com MultiPV=3 e Threads=2 (configuráveis por env).
- * ============================================================================
- */
+const Rules=require('./rules');
 
 const fs = require('fs');
 const path = require('path');
@@ -158,88 +143,15 @@ function formatScoreText(scoreCp, mate) {
     const pawns = (scoreCp / 100).toFixed(2);
     return scoreCp >= 0 ? `+${pawns}` : `${pawns}`;
   }
-  return '0.00';
+  return 'indisponível';
 }
-
-/**
- * Espelha a posição de uma FEN (inverte as fileiras e troca as cores),
- * MANTENDO o lado da vez. A reflexão vertical preserva a geometria dos
- * ataques (inclusive peões), então o lado da vez no espelho é justamente o
- * lado que NÃO joga na posição original, e `in_check()` responde se ele
- * está em xeque.
- */
-function swapFenColors(fen) {
-  const parts = String(fen).trim().split(/\s+/);
-  if (parts.length < 4) return null;
-
-  const swapCase = (text) => text.replace(/[a-zA-Z]/g, (c) =>
-    c === c.toLowerCase() ? c.toUpperCase() : c.toLowerCase()
-  );
-
-  const rows = parts[0].split('/').reverse().map(swapCase);
-  const turn = parts[1]; // mantido de propósito (ver comentário acima)
-
-  // Roque/passant não influenciam no xeque; '-' evita FEN estruturalmente inválida.
-  return [rows.join('/'), turn, '-', '-', parts[4] || '0', parts[5] || '1'].join(' ');
-}
-
-/**
- * Validação de FEN além do chess.js:
- *  - exatamente um rei de cada cor;
- *  - nenhum peão na 1ª ou 8ª fileira;
- *  - o lado que NÃO joga não pode estar em xeque.
- * Retorna a mensagem de erro ou null se estiver válida.
- */
-function validateFenPosition(fen) {
-  try {
-    const chess = new Chess();
-    if (chess.load(fen) === false) return 'FEN inválido.';
-  } catch (_) {
-    return 'FEN inválido.';
-  }
-
-  // Lê a FEN crua: o chess.js descarta reis duplicados silenciosamente.
-  const rows = String(fen).trim().split(/\s+/)[0].split('/');
-  let reisBrancos = 0;
-  let reisPretos = 0;
-
-  for (let row = 0; row < rows.length; row++) {
-    for (const ch of rows[row]) {
-      if (ch === 'K') {
-        reisBrancos++;
-      } else if (ch === 'k') {
-        reisPretos++;
-      } else if ((ch === 'P' || ch === 'p') && (row === 0 || row === 7)) {
-        return 'FEN inválido: peão na 1ª ou 8ª fileira.';
-      }
-    }
-  }
-
-  if (reisBrancos !== 1 || reisPretos !== 1) {
-    return 'FEN inválido: é necessário exatamente um rei de cada cor.';
-  }
-
-  const espelhada = swapFenColors(fen);
-  if (espelhada) {
-    try {
-      const mirrored = new Chess();
-      if (mirrored.load(espelhada) !== false && mirrored.in_check()) {
-        return 'FEN inválido: o lado que não joga está em xeque.';
-      }
-    } catch (_) {
-      return 'FEN inválido.';
-    }
-  }
-
-  return null;
-}
-
 /**
  * Extrai os dados de uma linha `info ... multipv N ...` do Stockfish.
  * O score vem da perspectiva de quem joga; convertemos para a perspectiva
  * das Brancas multiplicando por `turnSign`.
  */
 function parseMultipvInfo(line, turnSign) {
+  if (/\b(upperbound|lowerbound)\b/.test(line)) return null;
   if (!/(?:^|\s)multipv\s+\d+/.test(line)) return null;
   const pvMatch = /(?:^|\s)pv\s+(.+)$/.exec(line);
   if (!pvMatch) return null;
@@ -258,7 +170,8 @@ function parseMultipvInfo(line, turnSign) {
     depth: depthMatch ? Number(depthMatch[1]) : 0,
     seldepth: seldepthMatch ? Number(seldepthMatch[1]) : 0,
     scoreCp: cpMatch ? Number(cpMatch[1]) * turnSign : null,
-    mate: mateMatch ? Number(mateMatch[1]) * turnSign : null,
+    mateUci: mateMatch ? +mateMatch[1] : null,
+    mate: mateMatch && +mateMatch[1] ? +mateMatch[1]*turnSign : null,
     nodes: nodesMatch ? Number(nodesMatch[1]) : 0,
     nps: npsMatch ? Number(npsMatch[1]) : 0,
     timeMs: timeMatch ? Number(timeMatch[1]) : 0,
@@ -292,7 +205,7 @@ function makeTopEntry(fen, rank, info, move) {
     piece: move.piece,
     captured: move.captured,
     scoreCp: info.scoreCp,
-    mate: info.mate,
+    mate: info.mate, mateUci:info.mateUci??null,
     scoreTexto: formatScoreText(info.scoreCp, info.mate),
     pv,
     pvSan: pvUciToSan(fen, pv)
@@ -319,17 +232,25 @@ function buildTop3(fen, linesByRank, bestMoveUci) {
     entries.push(makeTopEntry(fen, rank, info, move));
   }
 
-  // Fallback: se o stop chegou antes de qualquer linha útil, usa o bestmove.
-  if (bestMoveUci && !seen.has(bestMoveUci)) {
+  // Um bestmove de outra iteração não pode herdar variante nem avaliação.
+  if (!entries.length && bestMoveUci) {
     const move = uciToMove(fen, bestMoveUci);
     if (move) {
-      const base = linesByRank.get(1) || { pv: [bestMoveUci], scoreCp: null, mate: null };
+      const base={scoreCp:null,mate:null};
       entries.unshift(makeTopEntry(fen, 1, { ...base, pv: [bestMoveUci] }, move));
       entries.length = Math.min(entries.length, MULTIPV);
     }
   }
 
-  return entries;
+  // O sinal UCI é relativo ao lado a jogar. Mates negativos mais longos
+  // ficam acima dos curtos, mas abaixo de qualquer linha sem mate contra.
+  function value(entry){
+    const mate=entry.mateUci;
+    if(mate) return Math.sign(mate)*1000000-mate;
+    return (entry.scoreCp??0)*(fen.split(' ')[1]==='w'?1:-1);
+  }
+  entries.sort((a,b)=>value(b)-value(a));
+  return entries.map((entry,i)=>({...entry,rank:i+1}));
 }
 
 // ---------------------------------------------------------------------------
@@ -501,30 +422,15 @@ class StockfishEngine extends EventEmitter {
     }
   }
 
-  stop() {
-    if (this._active) {
-      this._active.stop();
-      return true;
-    }
-    if (!this.proc) return false;
-    return this._send('stop');
-  }
+  stop() { this._active?.stop(); }
 
-  async newGame() {
-    if (!this.ready || !this.proc) return false;
-    this.stop();
-    const waitReady = this._waitFor((line) => line === 'readyok', 5000, 'readyok (ucinewgame)').catch(() => null);
-    this._send('ucinewgame');
+  async analyze({fen,initialFen=fen,moves=[],tempoMs,profundidade,multi=3,cancelled=()=>false}) {
+    await this.init();
+    this._send(`setoption name MultiPV value ${multi}`);
+    const ready=this._waitFor(line=>line==='readyok',3000,'readyok');
     this._send('isready');
-    await waitReady;
-    return true;
-  }
-
-  /**
-   * Analisa uma posição com `go movetime <tempo> depth <profundidade>`.
-   * Resolve quando o `bestmove` chega (inclusive após um `stop`).
-   */
-  analyze({ fen, tempoMs, profundidade }) {
+    try { await ready; } catch(e) { this.shutdown(); throw e; }
+    if(cancelled()) throw new AnalysisCancelledError();
     return new Promise((resolve, reject) => {
       if (!this.ready || !this.proc) {
         reject(new Error('Stockfish não está pronto.'));
@@ -537,7 +443,7 @@ class StockfishEngine extends EventEmitter {
 
       const startedAt = Date.now();
       const turnSign = fen.split(/\s+/)[1] === 'b' ? -1 : 1;
-      const linesByRank = new Map();
+      const iterations=new Map();
       const stats = { profundidade: 0, seldepth: 0, nos: 0, nosPorSegundo: 0, tempoGasto: 0 };
 
       let bestMoveUci = null;
@@ -548,8 +454,11 @@ class StockfishEngine extends EventEmitter {
 
       const job = {
         stop: () => {
-          parado = true;
+          if(parado) return;
+          parado=true;
+          clearTimeout(hardTimer);
           this._send('stop');
+          graceTimer=setTimeout(()=>{this.shutdown();finish(new Error('Sem resposta ao stop'));},1500);
         }
       };
 
@@ -571,17 +480,24 @@ class StockfishEngine extends EventEmitter {
           return;
         }
 
-        const top3 = buildTop3(fen, linesByRank, bestMoveUci);
+        const depth=[...iterations.keys()].sort((a,b)=>b-a).find(d=>iterations.get(d).size===multi);
+        const lines=iterations.get(depth)||new Map();
+        if(!bestMoveUci || !uciToMove(fen,bestMoveUci)){
+          reject(new Error('Stockfish não enviou bestmove legal'));
+          return;
+        }
+        const top3=buildTop3(fen,lines,bestMoveUci);
         const elapsed = Date.now() - startedAt;
         resolve({
           fen,
           top3,
           parado,
           stats: {
-            profundidade: stats.profundidade,
+            profundidade:depth??null,
+            motivo:parado?'interrompida':depth>=profundidade?'profundidade':elapsed>=tempoMs-10?'limite de tempo':'fim do motor',
             seldepth: stats.seldepth,
-            nos: stats.nos,
-            nosPorSegundo: stats.nosPorSegundo || (stats.nos > 0 ? Math.round((stats.nos * 1000) / Math.max(1, elapsed)) : 0),
+            nos: stats.nos||null,
+            nosPorSegundo: stats.nosPorSegundo || (stats.nos > 0 ? Math.round((stats.nos * 1000) / Math.max(1, elapsed)) : null),
             tempoGasto: stats.tempoGasto || elapsed
           }
         });
@@ -593,11 +509,9 @@ class StockfishEngine extends EventEmitter {
         if (line.startsWith('info ')) {
           updateStats(line, stats);
           const info = parseMultipvInfo(line, turnSign);
-          if (info) {
-            const previous = linesByRank.get(info.rank);
-            if (!previous || info.depth >= previous.depth) {
-              linesByRank.set(info.rank, info);
-            }
+          if(info && info.depth && info.rank>=1 && info.rank<=multi && info.mateUci!==0 && (info.scoreCp!=null||info.mate!=null)){
+            if(!iterations.has(info.depth)) iterations.set(info.depth,new Map());
+            iterations.get(info.depth).set(info.rank,info);
           }
           return;
         }
@@ -609,21 +523,13 @@ class StockfishEngine extends EventEmitter {
         }
       };
 
-      hardTimer = setTimeout(() => {
-        // Pede stop e dá um pequeno prazo para o bestmove chegar.
-        parado = true;
-        this._send('stop');
-        graceTimer = setTimeout(() => {
-          try { if (this.proc) this.proc.kill(); } catch (_) { /* ignore */ }
-          finish(new Error('Tempo limite excedido na análise. O motor foi reiniciado.'));
-        }, 2000);
-      }, tempoMs + 15000);
+      hardTimer=setTimeout(job.stop,tempoMs+500);
 
       this._active = job;
       this.on('line', onLine);
       this.on('fatal', onFatal);
 
-      this._send(`position fen ${fen}`);
+      this._send(`position fen ${initialFen}${moves.length?' moves '+moves.join(' '):''}`);
       this._send(`go movetime ${tempoMs} depth ${profundidade}`);
     });
   }
@@ -635,13 +541,14 @@ class StockfishEngine extends EventEmitter {
         this.proc.kill();
       }
     } catch (_) { /* ignore */ }
-    this.proc = null;
+    this._initPromise=null;
+    this.proc=null;
     this.ready = false;
   }
 }
 
 // ---------------------------------------------------------------------------
-// Fila de análise (uma por vez, com preempção do pedido mais recente)
+// Fila FIFO compartilhada, cancelamento restrito à sessão e à partida.
 // ---------------------------------------------------------------------------
 class AnalysisCancelledError extends Error {
   constructor(message = 'Análise cancelada.') {
@@ -664,25 +571,27 @@ class AnalysisQueue {
 
   enqueue(options) {
     return new Promise((resolve, reject) => {
+      if(this.size>=12) return reject(new Error('Fila cheia'));
       this.pending.push({ options, resolve, reject });
       this._pump();
     });
   }
 
-  cancelPending() {
-    const items = this.pending.splice(0);
-    for (const item of items) {
-      item.reject(new AnalysisCancelledError('Análise removida da fila.'));
+  cancel({session,search,gameId}) {
+    const match=({options:o})=>o.session===session && o.gameId===gameId && (search==null||o.search===search);
+    let count=0;
+    this.pending=this.pending.filter(item=>{
+      if(!match(item)) return true;
+      item.reject(new AnalysisCancelledError());
+      count++;
+      return false;
+    });
+    if(this.current && match(this.current)){
+      this.current.cancelled=true;
+      this.engine.stop();
+      count++;
     }
-    return items.length;
-  }
-
-  /** Novo pedido tem prioridade: interrompe o atual e limpa a fila. */
-  preempt() {
-    const cancelled = this.cancelPending();
-    if (this.current) this.current.cancelled = true;
-    if (this.engine.analyzing) this.engine.stop();
-    return cancelled;
+    return count;
   }
 
   async _pump() {
@@ -694,7 +603,7 @@ class AnalysisQueue {
     this.current = item;
 
     try {
-      const result = await this.engine.analyze(item.options);
+      const result=await this.engine.analyze({...item.options,cancelled:()=>item.cancelled});
       if (item.cancelled) {
         item.reject(new AnalysisCancelledError('Análise substituída por um pedido mais recente.'));
       } else {
@@ -722,7 +631,10 @@ app.use(cors());
 app.use(express.json({ limit: '256kb' }));
 
 const htmlPath = path.join(__dirname, FRONTEND_FILE);
-
+app.get('/chess.js',(_,res)=>res.sendFile(require.resolve('chess.js')));
+for(const file of ['rules.js','worker.js','play.js','style.css']){
+  app.get('/'+file,(_,res)=>res.sendFile(path.join(__dirname,file)));
+}
 app.get(['/', '/index.html', `/${FRONTEND_FILE}`], (req, res) => {
   if (!fs.existsSync(htmlPath)) {
     res.status(404).json({ erro: `Frontend não encontrado: ${FRONTEND_FILE}` });
@@ -748,7 +660,6 @@ app.get('/api/status', async (req, res) => {
     analisando: engine.analyzing,
     fila: queue.size,
     motor: pronto ? engine.name : 'indisponível',
-    binario: STOCKFISH_PATH || null,
     multipv: MULTIPV,
     threads: THREADS,
     erro
@@ -765,29 +676,25 @@ app.post('/api/analisar', async (req, res) => {
       return;
     }
 
-    const fenErro = validateFenPosition(fen);
-    if (fenErro) {
-      res.status(400).json({ erro: fenErro });
-      return;
-    }
-
-    try {
-      await engine.init();
-    } catch (err) {
-      res.status(503).json({
-        erro: `Stockfish indisponível: ${err.message}`,
-        dica: 'Coloque o executável oficial em ./stockfish/ (ex.: stockfish.exe) ou defina a variável STOCKFISH_PATH.'
-      });
-      return;
-    }
+    let g;
+    try { g=Rules.reconstruct({...body,fen}); }
+    catch(e){return res.status(400).json({erro:e.message});}
 
     const tempoMs = Math.round(clamp(toFiniteNumber(body.tempoMs, DEFAULT_TIME_MS), 100, MAX_TIME_MS));
     const profundidade = Math.round(clamp(toFiniteNumber(body.profundidade, DEFAULT_DEPTH), 1, MAX_DEPTH));
 
-    // O pedido mais recente sempre vence: interrompe o que estiver rodando/na fila.
-    queue.preempt();
-
-    const result = await queue.enqueue({ fen, tempoMs, profundidade });
+    const fast=Rules.quick(g);
+    const {session,search,gameId,initialFen,moves}=body;
+    const id={session,search,gameId};
+    if(fast.reason){
+      const top3=fast.move?[makeTopEntry(fen,1,{pv:[Rules.uci(fast.move)],mate:fast.mate??null,
+        scoreCp:null,mateUci:fast.mate?1:null},fast.move)]:[];
+      return res.json({ok:true,fen,top3,motor:'Regras locais',melhorLance:top3[0]||null,
+        estatisticas:{motivo:fast.reason,profundidade:0,nos:0,tempoGasto:0}});
+    }
+    if(!STOCKFISH_PATH) return res.status(503).json({erro:'Stockfish ausente'});
+    if(session && gameId && search!=null) res.once('close',()=>{if(!res.writableEnded) queue.cancel(id);});
+    const result=await queue.enqueue({...id,fen,initialFen,moves,tempoMs,profundidade,multi:Math.min(3,fast.count)});
     const best = result.top3[0] || null;
 
     res.json({
@@ -818,19 +725,12 @@ app.post('/api/analisar', async (req, res) => {
   }
 });
 
-app.post('/api/parar', (req, res) => {
-  const cancelados = queue.cancelPending();
-  const parado = engine.stop();
-  res.json({ ok: true, parado, cancelados, analisando: engine.analyzing });
-});
-
-app.post('/api/nova-partida', async (req, res) => {
-  try {
-    const ok = await engine.newGame();
-    res.json({ ok, motor: engine.name });
-  } catch (err) {
-    res.status(500).json({ erro: err.message });
-  }
+app.post(['/api/parar','/api/nova-partida'], (req,res)=>{
+  const {session,gameId,search}=req.body||{};
+  const reset=req.path.endsWith('nova-partida');
+  if(!session||!gameId||(!reset&&search==null)) return res.status(400).json({erro:'Identificadores obrigatórios'});
+  const cancelados=queue.cancel({session,gameId,search:reset?null:search});
+  res.json({ok:true,cancelados,parado:!!cancelados});
 });
 
 app.use((req, res) => {
@@ -898,4 +798,5 @@ function shutdown(signal) {
 process.on('SIGINT', () => shutdown('SIGINT'));
 process.on('SIGTERM', () => shutdown('SIGTERM'));
 
-main();
+module.exports={app,engine,parseMultipvInfo,buildTop3,StockfishEngine,STOCKFISH_PATH};
+if(require.main===module) main();

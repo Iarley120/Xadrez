@@ -6,7 +6,10 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "dev": "node --watch server.js"
+    "dev": "node --watch server.js",
+    "test": "node --test tests/engine.test.js tests/browser.test.js",
+    "css": "tailwindcss --content \"./*.html,./play.js\" -o style.css --minify",
+    "benchmark": "node scripts/benchmark.js"
   },
   "engines": {
     "node": ">=18"
@@ -15,5 +18,9 @@
     "chess.js": "0.10.3",
     "cors": "^2.8.5",
     "express": "^4.19.2"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.1",
+    "tailwindcss": "^3.4.17"
   }
 }

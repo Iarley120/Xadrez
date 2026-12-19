@@ -1,0 +1,4293 @@
+{
+  "env": {
+    "node": "v26.1.0",
+    "chrome": "159.0.8154.110",
+    "cpu": "Intel(R) Core(TM) i5-10210U CPU @ 1.60GHz",
+    "stockfish": "Stockfish 19",
+    "threads": 2,
+    "hash": 128
+  },
+  "cases": [
+    {
+      "name": "Pastor",
+      "fen": "r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4",
+      "san": "Qxf7#",
+      "mate": 1
+    },
+    {
+      "name": "Louco",
+      "fen": "rnbqkbnr/pppp1ppp/8/4p3/6P1/5P2/PPPPP2P/RNBQKBNR b KQkq g3 0 2",
+      "san": "Qh4#",
+      "mate": -1
+    },
+    {
+      "name": "Promoção",
+      "fen": "7k/5P2/6K1/8/8/8/8/8 w - - 0 1",
+      "mate": 1
+    },
+    {
+      "name": "Mate em 2",
+      "fen": "7k/8/5K2/8/8/8/8/1Q6 w - - 0 1",
+      "mate": 2
+    },
+    {
+      "name": "Mate em 3",
+      "fen": "7k/8/4K3/8/8/8/8/1Q6 w - - 0 1",
+      "mate": 3
+    },
+    {
+      "name": "Resistência",
+      "fen": "6k1/8/5K2/5Q2/8/8/8/8 b - - 0 1",
+      "san": "Kh8",
+      "mate": 2
+    },
+    {
+      "name": "Evitar sacrifício",
+      "fen": "r1bqkbnr/pppp1ppp/2n5/4p2Q/4P3/8/PPPP1PPP/RNB1KBNR w KQkq - 2 3",
+      "avoid": "Qxf7+"
+    },
+    {
+      "name": "Inicial",
+      "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "control": true
+    }
+  ],
+  "log": [
+    {
+      "summary": {
+        "ms": 1000,
+        "motor": "Stockfish",
+        "depth": 4,
+        "hits": 6,
+        "mates": "2/3/3",
+        "reached": 4,
+        "initial": 4,
+        "median": 22,
+        "p95": 40
+      },
+      "rows": [
+        {
+          "name": "Pastor",
+          "san": "Qxf7#",
+          "mate": 1,
+          "pv": [
+            "Qxf7#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 73,
+          "ok": true
+        },
+        {
+          "name": "Louco",
+          "san": "Qh4#",
+          "mate": -1,
+          "pv": [
+            "Qh4#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 13,
+          "ok": true
+        },
+        {
+          "name": "Promoção",
+          "san": "f8=Q#",
+          "mate": 1,
+          "pv": [
+            "f8=Q#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 8,
+          "ok": true
+        },
+        {
+          "name": "Mate em 2",
+          "san": "Kg6",
+          "mate": 2,
+          "pv": [
+            "Kg6",
+            "Kg8",
+            "Qb8#"
+          ],
+          "depthDone": 4,
+          "reason": "profundidade",
+          "elapsed": 26,
+          "ok": true
+        },
+        {
+          "name": "Mate em 3",
+          "san": "Kf6",
+          "mate": 3,
+          "pv": [
+            "Kf6",
+            "Kg8",
+            "Qb7",
+            "Kf8",
+            "Qb8#"
+          ],
+          "depthDone": 4,
+          "reason": "profundidade",
+          "elapsed": 15,
+          "ok": true
+        },
+        {
+          "name": "Resistência",
+          "san": "Kh8",
+          "mate": 3,
+          "pv": [
+            "Kh8",
+            "Qc8+",
+            "Kh7",
+            "Qb7+",
+            "Kh6",
+            "Qh1#"
+          ],
+          "depthDone": 4,
+          "reason": "profundidade",
+          "elapsed": 9,
+          "ok": false
+        },
+        {
+          "name": "Evitar sacrifício",
+          "san": "Bc4",
+          "mate": null,
+          "pv": [
+            "Bc4",
+            "g6",
+            "Qd1",
+            "Nf6"
+          ],
+          "depthDone": 4,
+          "reason": "profundidade",
+          "elapsed": 40,
+          "ok": true
+        },
+        {
+          "name": "Inicial",
+          "san": "e4",
+          "mate": null,
+          "pv": [
+            "e4",
+            "e5",
+            "Nf3"
+          ],
+          "depthDone": 4,
+          "reason": "profundidade",
+          "elapsed": 22,
+          "ok": null
+        }
+      ]
+    },
+    {
+      "summary": {
+        "ms": 1000,
+        "motor": "Stockfish",
+        "depth": 6,
+        "hits": 7,
+        "mates": "2/3/2",
+        "reached": 6,
+        "initial": 6,
+        "median": 21,
+        "p95": 31
+      },
+      "rows": [
+        {
+          "name": "Pastor",
+          "san": "Qxf7#",
+          "mate": 1,
+          "pv": [
+            "Qxf7#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 15,
+          "ok": true
+        },
+        {
+          "name": "Louco",
+          "san": "Qh4#",
+          "mate": -1,
+          "pv": [
+            "Qh4#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 8,
+          "ok": true
+        },
+        {
+          "name": "Promoção",
+          "san": "f8=Q#",
+          "mate": 1,
+          "pv": [
+            "f8=Q#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 5,
+          "ok": true
+        },
+        {
+          "name": "Mate em 2",
+          "san": "Kg6",
+          "mate": 2,
+          "pv": [
+            "Kg6",
+            "Kg8",
+            "Qb8#"
+          ],
+          "depthDone": 6,
+          "reason": "profundidade",
+          "elapsed": 26,
+          "ok": true
+        },
+        {
+          "name": "Mate em 3",
+          "san": "Kf6",
+          "mate": 3,
+          "pv": [
+            "Kf6",
+            "Kg8",
+            "Qb7",
+            "Kf8",
+            "Qb8#"
+          ],
+          "depthDone": 6,
+          "reason": "profundidade",
+          "elapsed": 10,
+          "ok": true
+        },
+        {
+          "name": "Resistência",
+          "san": "Kh8",
+          "mate": 2,
+          "pv": [
+            "Kh8",
+            "Qg4",
+            "Kh7",
+            "Qg7#"
+          ],
+          "depthDone": 6,
+          "reason": "profundidade",
+          "elapsed": 10,
+          "ok": true
+        },
+        {
+          "name": "Evitar sacrifício",
+          "san": "Bc4",
+          "mate": null,
+          "pv": [
+            "Bc4",
+            "g6",
+            "Qd1",
+            "Nf6"
+          ],
+          "depthDone": 6,
+          "reason": "profundidade",
+          "elapsed": 31,
+          "ok": true
+        },
+        {
+          "name": "Inicial",
+          "san": "Nf3",
+          "mate": null,
+          "pv": [
+            "Nf3",
+            "Nf6",
+            "d4"
+          ],
+          "depthDone": 6,
+          "reason": "profundidade",
+          "elapsed": 21,
+          "ok": null
+        }
+      ]
+    },
+    {
+      "summary": {
+        "ms": 1000,
+        "motor": "Stockfish",
+        "depth": 8,
+        "hits": 7,
+        "mates": "2/3/2",
+        "reached": 8,
+        "initial": 8,
+        "median": 15,
+        "p95": 55
+      },
+      "rows": [
+        {
+          "name": "Pastor",
+          "san": "Qxf7#",
+          "mate": 1,
+          "pv": [
+            "Qxf7#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 13,
+          "ok": true
+        },
+        {
+          "name": "Louco",
+          "san": "Qh4#",
+          "mate": -1,
+          "pv": [
+            "Qh4#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 11,
+          "ok": true
+        },
+        {
+          "name": "Promoção",
+          "san": "f8=Q#",
+          "mate": 1,
+          "pv": [
+            "f8=Q#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 6,
+          "ok": true
+        },
+        {
+          "name": "Mate em 2",
+          "san": "Qb7",
+          "mate": 2,
+          "pv": [
+            "Qb7",
+            "Kg8",
+            "Qg7#"
+          ],
+          "depthDone": 8,
+          "reason": "profundidade",
+          "elapsed": 15,
+          "ok": true
+        },
+        {
+          "name": "Mate em 3",
+          "san": "Qb7",
+          "mate": 3,
+          "pv": [
+            "Qb7",
+            "Kg8",
+            "Kf6",
+            "Kf8",
+            "Qb8#"
+          ],
+          "depthDone": 8,
+          "reason": "profundidade",
+          "elapsed": 14,
+          "ok": true
+        },
+        {
+          "name": "Resistência",
+          "san": "Kh8",
+          "mate": 2,
+          "pv": [
+            "Kh8",
+            "Qg4",
+            "Kh7",
+            "Qg7#"
+          ],
+          "depthDone": 8,
+          "reason": "profundidade",
+          "elapsed": 7,
+          "ok": true
+        },
+        {
+          "name": "Evitar sacrifício",
+          "san": "Bc4",
+          "mate": null,
+          "pv": [
+            "Bc4",
+            "Qe7",
+            "d3",
+            "Nf6",
+            "Qd1",
+            "Na5",
+            "Nc3",
+            "Nxc4",
+            "dxc4",
+            "Qb4"
+          ],
+          "depthDone": 8,
+          "reason": "profundidade",
+          "elapsed": 55,
+          "ok": true
+        },
+        {
+          "name": "Inicial",
+          "san": "e4",
+          "mate": null,
+          "pv": [
+            "e4",
+            "c5",
+            "c3",
+            "d5",
+            "exd5",
+            "Qxd5",
+            "Nf3",
+            "Nc6"
+          ],
+          "depthDone": 8,
+          "reason": "profundidade",
+          "elapsed": 37,
+          "ok": null
+        }
+      ]
+    },
+    {
+      "summary": {
+        "ms": 1000,
+        "motor": "Stockfish",
+        "depth": 12,
+        "hits": 7,
+        "mates": "2/3/2",
+        "reached": 12,
+        "initial": 12,
+        "median": 20,
+        "p95": 122
+      },
+      "rows": [
+        {
+          "name": "Pastor",
+          "san": "Qxf7#",
+          "mate": 1,
+          "pv": [
+            "Qxf7#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 9,
+          "ok": true
+        },
+        {
+          "name": "Louco",
+          "san": "Qh4#",
+          "mate": -1,
+          "pv": [
+            "Qh4#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 7,
+          "ok": true
+        },
+        {
+          "name": "Promoção",
+          "san": "f8=Q#",
+          "mate": 1,
+          "pv": [
+            "f8=Q#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 5,
+          "ok": true
+        },
+        {
+          "name": "Mate em 2",
+          "san": "Qb7",
+          "mate": 2,
+          "pv": [
+            "Qb7",
+            "Kg8",
+            "Qg7#"
+          ],
+          "depthDone": 12,
+          "reason": "profundidade",
+          "elapsed": 20,
+          "ok": true
+        },
+        {
+          "name": "Mate em 3",
+          "san": "Kf6",
+          "mate": 3,
+          "pv": [
+            "Kf6",
+            "Kg8",
+            "Qb7",
+            "Kf8",
+            "Qb8#"
+          ],
+          "depthDone": 12,
+          "reason": "profundidade",
+          "elapsed": 10,
+          "ok": true
+        },
+        {
+          "name": "Resistência",
+          "san": "Kh8",
+          "mate": 2,
+          "pv": [
+            "Kh8",
+            "Qg4",
+            "Kh7",
+            "Qg7#"
+          ],
+          "depthDone": 12,
+          "reason": "profundidade",
+          "elapsed": 6,
+          "ok": true
+        },
+        {
+          "name": "Evitar sacrifício",
+          "san": "Bc4",
+          "mate": null,
+          "pv": [
+            "Bc4",
+            "g6",
+            "Qf3",
+            "Nf6",
+            "Ne2",
+            "Na5",
+            "d3",
+            "Bg7",
+            "Nbc3",
+            "O-O",
+            "O-O",
+            "c6",
+            "a3",
+            "Nxc4"
+          ],
+          "depthDone": 12,
+          "reason": "profundidade",
+          "elapsed": 107,
+          "ok": true
+        },
+        {
+          "name": "Inicial",
+          "san": "e4",
+          "mate": null,
+          "pv": [
+            "e4",
+            "c5",
+            "Nf3",
+            "e6",
+            "Nc3",
+            "Nc6",
+            "d4",
+            "cxd4",
+            "Nxd4",
+            "Nf6",
+            "Nxc6",
+            "dxc6",
+            "Qxd8+",
+            "Kxd8"
+          ],
+          "depthDone": 12,
+          "reason": "profundidade",
+          "elapsed": 122,
+          "ok": null
+        }
+      ]
+    },
+    {
+      "summary": {
+        "ms": 1000,
+        "motor": "Stockfish",
+        "depth": 16,
+        "hits": 7,
+        "mates": "2/3/2",
+        "reached": 16,
+        "initial": 16,
+        "median": 21,
+        "p95": 948
+      },
+      "rows": [
+        {
+          "name": "Pastor",
+          "san": "Qxf7#",
+          "mate": 1,
+          "pv": [
+            "Qxf7#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 9,
+          "ok": true
+        },
+        {
+          "name": "Louco",
+          "san": "Qh4#",
+          "mate": -1,
+          "pv": [
+            "Qh4#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 13,
+          "ok": true
+        },
+        {
+          "name": "Promoção",
+          "san": "f8=Q#",
+          "mate": 1,
+          "pv": [
+            "f8=Q#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 3,
+          "ok": true
+        },
+        {
+          "name": "Mate em 2",
+          "san": "Kg6",
+          "mate": 2,
+          "pv": [
+            "Kg6",
+            "Kg8",
+            "Qb8#"
+          ],
+          "depthDone": 16,
+          "reason": "profundidade",
+          "elapsed": 16,
+          "ok": true
+        },
+        {
+          "name": "Mate em 3",
+          "san": "Kf6",
+          "mate": 3,
+          "pv": [
+            "Kf6",
+            "Kg8",
+            "Qb7",
+            "Kf8",
+            "Qb8#"
+          ],
+          "depthDone": 16,
+          "reason": "profundidade",
+          "elapsed": 17,
+          "ok": true
+        },
+        {
+          "name": "Resistência",
+          "san": "Kh8",
+          "mate": 2,
+          "pv": [
+            "Kh8",
+            "Qg4",
+            "Kh7",
+            "Qg7#"
+          ],
+          "depthDone": 16,
+          "reason": "profundidade",
+          "elapsed": 21,
+          "ok": true
+        },
+        {
+          "name": "Evitar sacrifício",
+          "san": "Bc4",
+          "mate": null,
+          "pv": [
+            "Bc4",
+            "g6",
+            "Qf3",
+            "Nf6",
+            "Ne2",
+            "Bg7",
+            "d3",
+            "O-O",
+            "Nbc3",
+            "d6",
+            "O-O",
+            "Nd4",
+            "Nxd4",
+            "exd4",
+            "Nd5",
+            "Ng4"
+          ],
+          "depthDone": 16,
+          "reason": "profundidade",
+          "elapsed": 948,
+          "ok": true
+        },
+        {
+          "name": "Inicial",
+          "san": "e4",
+          "mate": null,
+          "pv": [
+            "e4",
+            "e5",
+            "Nf3",
+            "Nc6",
+            "Bb5",
+            "a6",
+            "Ba4",
+            "Be7",
+            "d3"
+          ],
+          "depthDone": 16,
+          "reason": "profundidade",
+          "elapsed": 470,
+          "ok": null
+        }
+      ]
+    },
+    {
+      "summary": {
+        "ms": 1000,
+        "motor": "Stockfish",
+        "depth": 20,
+        "hits": 7,
+        "mates": "2/3/2",
+        "reached": 20,
+        "initial": 18,
+        "median": 7,
+        "p95": 1010
+      },
+      "rows": [
+        {
+          "name": "Pastor",
+          "san": "Qxf7#",
+          "mate": 1,
+          "pv": [
+            "Qxf7#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 5,
+          "ok": true
+        },
+        {
+          "name": "Louco",
+          "san": "Qh4#",
+          "mate": -1,
+          "pv": [
+            "Qh4#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 4,
+          "ok": true
+        },
+        {
+          "name": "Promoção",
+          "san": "f8=Q#",
+          "mate": 1,
+          "pv": [
+            "f8=Q#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 3,
+          "ok": true
+        },
+        {
+          "name": "Mate em 2",
+          "san": "Qb7",
+          "mate": 2,
+          "pv": [
+            "Qb7",
+            "Kg8",
+            "Qg7#"
+          ],
+          "depthDone": 20,
+          "reason": "profundidade",
+          "elapsed": 6,
+          "ok": true
+        },
+        {
+          "name": "Mate em 3",
+          "san": "Qg1",
+          "mate": 3,
+          "pv": [
+            "Qg1",
+            "Kh7",
+            "Kf6",
+            "Kh6",
+            "Qh2#"
+          ],
+          "depthDone": 20,
+          "reason": "profundidade",
+          "elapsed": 7,
+          "ok": true
+        },
+        {
+          "name": "Resistência",
+          "san": "Kh8",
+          "mate": 2,
+          "pv": [
+            "Kh8",
+            "Qg4",
+            "Kh7",
+            "Qg7#"
+          ],
+          "depthDone": 20,
+          "reason": "profundidade",
+          "elapsed": 4,
+          "ok": true
+        },
+        {
+          "name": "Evitar sacrifício",
+          "san": "Bc4",
+          "mate": null,
+          "pv": [
+            "Bc4",
+            "g6",
+            "Qf3",
+            "Nf6",
+            "Ne2",
+            "Bg7",
+            "d3",
+            "d6",
+            "Nbc3",
+            "Nb4",
+            "Bb3",
+            "Bg4",
+            "Qg3",
+            "Be6",
+            "O-O",
+            "Bxb3"
+          ],
+          "depthDone": 16,
+          "reason": "limite de tempo",
+          "elapsed": 1010,
+          "ok": true
+        },
+        {
+          "name": "Inicial",
+          "san": "e4",
+          "mate": null,
+          "pv": [
+            "e4",
+            "e5",
+            "Nf3",
+            "Nc6",
+            "Bb5",
+            "Nf6",
+            "O-O",
+            "Nxe4",
+            "Re1",
+            "Nd6",
+            "Nxe5",
+            "Be7",
+            "Bf1",
+            "Nxe5",
+            "Rxe5",
+            "O-O"
+          ],
+          "depthDone": 18,
+          "reason": "limite de tempo",
+          "elapsed": 1009,
+          "ok": null
+        }
+      ]
+    },
+    {
+      "summary": {
+        "ms": 1000,
+        "motor": "Stockfish",
+        "depth": 24,
+        "hits": 7,
+        "mates": "2/3/2",
+        "reached": 24,
+        "initial": 18,
+        "median": 9,
+        "p95": 1011
+      },
+      "rows": [
+        {
+          "name": "Pastor",
+          "san": "Qxf7#",
+          "mate": 1,
+          "pv": [
+            "Qxf7#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 5,
+          "ok": true
+        },
+        {
+          "name": "Louco",
+          "san": "Qh4#",
+          "mate": -1,
+          "pv": [
+            "Qh4#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 4,
+          "ok": true
+        },
+        {
+          "name": "Promoção",
+          "san": "f8=Q#",
+          "mate": 1,
+          "pv": [
+            "f8=Q#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 3,
+          "ok": true
+        },
+        {
+          "name": "Mate em 2",
+          "san": "Qg1",
+          "mate": 2,
+          "pv": [
+            "Qg1",
+            "Kh7",
+            "Qg7#"
+          ],
+          "depthDone": 24,
+          "reason": "profundidade",
+          "elapsed": 8,
+          "ok": true
+        },
+        {
+          "name": "Mate em 3",
+          "san": "Kf6",
+          "mate": 3,
+          "pv": [
+            "Kf6",
+            "Kg8",
+            "Qb7",
+            "Kf8",
+            "Qb8#"
+          ],
+          "depthDone": 24,
+          "reason": "profundidade",
+          "elapsed": 9,
+          "ok": true
+        },
+        {
+          "name": "Resistência",
+          "san": "Kh8",
+          "mate": 2,
+          "pv": [
+            "Kh8",
+            "Qg4",
+            "Kh7",
+            "Qg7#"
+          ],
+          "depthDone": 24,
+          "reason": "profundidade",
+          "elapsed": 6,
+          "ok": true
+        },
+        {
+          "name": "Evitar sacrifício",
+          "san": "Bc4",
+          "mate": null,
+          "pv": [
+            "Bc4",
+            "g6",
+            "Qf3",
+            "Nf6",
+            "Ne2",
+            "Bg7",
+            "d3",
+            "d6",
+            "Nbc3",
+            "O-O",
+            "O-O"
+          ],
+          "depthDone": 17,
+          "reason": "limite de tempo",
+          "elapsed": 1011,
+          "ok": true
+        },
+        {
+          "name": "Inicial",
+          "san": "Nf3",
+          "mate": null,
+          "pv": [
+            "Nf3",
+            "d5",
+            "d4",
+            "Nf6",
+            "c4",
+            "dxc4",
+            "e3",
+            "c5",
+            "Bxc4",
+            "a6",
+            "O-O",
+            "e6",
+            "Qe2",
+            "b5",
+            "Bd3",
+            "c4"
+          ],
+          "depthDone": 18,
+          "reason": "limite de tempo",
+          "elapsed": 1010,
+          "ok": null
+        }
+      ]
+    },
+    {
+      "summary": {
+        "ms": 1000,
+        "motor": "Stockfish",
+        "depth": 30,
+        "hits": 7,
+        "mates": "2/3/2",
+        "reached": 30,
+        "initial": 17,
+        "median": 12,
+        "p95": 1018
+      },
+      "rows": [
+        {
+          "name": "Pastor",
+          "san": "Qxf7#",
+          "mate": 1,
+          "pv": [
+            "Qxf7#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 7,
+          "ok": true
+        },
+        {
+          "name": "Louco",
+          "san": "Qh4#",
+          "mate": -1,
+          "pv": [
+            "Qh4#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 5,
+          "ok": true
+        },
+        {
+          "name": "Promoção",
+          "san": "f8=Q#",
+          "mate": 1,
+          "pv": [
+            "f8=Q#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 5,
+          "ok": true
+        },
+        {
+          "name": "Mate em 2",
+          "san": "Qg1",
+          "mate": 2,
+          "pv": [
+            "Qg1",
+            "Kh7",
+            "Qg7#"
+          ],
+          "depthDone": 30,
+          "reason": "profundidade",
+          "elapsed": 12,
+          "ok": true
+        },
+        {
+          "name": "Mate em 3",
+          "san": "Kf6",
+          "mate": 3,
+          "pv": [
+            "Kf6",
+            "Kg8",
+            "Qb7",
+            "Kf8",
+            "Qb8#"
+          ],
+          "depthDone": 30,
+          "reason": "profundidade",
+          "elapsed": 12,
+          "ok": true
+        },
+        {
+          "name": "Resistência",
+          "san": "Kh8",
+          "mate": 2,
+          "pv": [
+            "Kh8",
+            "Qg4",
+            "Kh7",
+            "Qg7#"
+          ],
+          "depthDone": 30,
+          "reason": "profundidade",
+          "elapsed": 6,
+          "ok": true
+        },
+        {
+          "name": "Evitar sacrifício",
+          "san": "Bc4",
+          "mate": null,
+          "pv": [
+            "Bc4",
+            "g6",
+            "Qf3",
+            "Nf6",
+            "Ne2",
+            "Bg7",
+            "Nbc3",
+            "d6",
+            "d3",
+            "O-O",
+            "a3",
+            "h6",
+            "h3",
+            "Be6",
+            "Be3",
+            "Na5"
+          ],
+          "depthDone": 15,
+          "reason": "limite de tempo",
+          "elapsed": 1018,
+          "ok": true
+        },
+        {
+          "name": "Inicial",
+          "san": "d4",
+          "mate": null,
+          "pv": [
+            "d4",
+            "d5",
+            "c4",
+            "c6",
+            "Nf3",
+            "Nf6",
+            "e3",
+            "Bf5",
+            "Nc3",
+            "e6",
+            "Nh4",
+            "Bg6",
+            "Nxg6",
+            "hxg6",
+            "Qb3",
+            "Qc7"
+          ],
+          "depthDone": 17,
+          "reason": "limite de tempo",
+          "elapsed": 1014,
+          "ok": null
+        }
+      ]
+    },
+    {
+      "summary": {
+        "ms": 1000,
+        "motor": "Worker",
+        "depth": 4,
+        "hits": 7,
+        "mates": "2/3/2",
+        "reached": 3,
+        "initial": 3,
+        "median": 928,
+        "p95": 1020
+      },
+      "rows": [
+        {
+          "name": "Pastor",
+          "san": "Qxf7#",
+          "mate": 1,
+          "pv": [
+            "Qxf7#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 57,
+          "ok": true
+        },
+        {
+          "name": "Louco",
+          "san": "Qh4#",
+          "mate": -1,
+          "pv": [
+            "Qh4#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 32,
+          "ok": true
+        },
+        {
+          "name": "Promoção",
+          "san": "f8=Q#",
+          "mate": 1,
+          "pv": [
+            "f8=Q#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 45,
+          "ok": true
+        },
+        {
+          "name": "Mate em 2",
+          "san": "Qb7",
+          "mate": 2,
+          "pv": [
+            "Qb7",
+            "Kg8",
+            "Qg7#"
+          ],
+          "depthDone": 3,
+          "reason": "mate demonstrado",
+          "elapsed": 272,
+          "ok": true
+        },
+        {
+          "name": "Mate em 3",
+          "san": "Kf6",
+          "mate": 3,
+          "pv": [
+            "Kf6",
+            "Kg8",
+            "Qg6+",
+            "Kh8",
+            "Qg7#"
+          ],
+          "depthDone": 4,
+          "reason": "profundidade",
+          "elapsed": 928,
+          "ok": true
+        },
+        {
+          "name": "Resistência",
+          "san": "Kh8",
+          "mate": 2,
+          "pv": [
+            "Kh8",
+            "Kg6",
+            "Kg8",
+            "Qc8#"
+          ],
+          "depthDone": 4,
+          "reason": "mate demonstrado",
+          "elapsed": 416,
+          "ok": true
+        },
+        {
+          "name": "Evitar sacrifício",
+          "san": "Bc4",
+          "mate": null,
+          "pv": [
+            "Bc4",
+            "Qf6"
+          ],
+          "depthDone": 2,
+          "reason": "limite de tempo",
+          "elapsed": 1020,
+          "ok": true
+        },
+        {
+          "name": "Inicial",
+          "san": "Nc3",
+          "mate": null,
+          "pv": [
+            "Nc3",
+            "Nc6",
+            "Nf3"
+          ],
+          "depthDone": 3,
+          "reason": "limite de tempo",
+          "elapsed": 1018,
+          "ok": null
+        }
+      ]
+    },
+    {
+      "summary": {
+        "ms": 1000,
+        "motor": "Worker",
+        "depth": 6,
+        "hits": 7,
+        "mates": "2/3/2",
+        "reached": 3,
+        "initial": 2,
+        "median": 1015,
+        "p95": 1023
+      },
+      "rows": [
+        {
+          "name": "Pastor",
+          "san": "Qxf7#",
+          "mate": 1,
+          "pv": [
+            "Qxf7#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 27,
+          "ok": true
+        },
+        {
+          "name": "Louco",
+          "san": "Qh4#",
+          "mate": -1,
+          "pv": [
+            "Qh4#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 23,
+          "ok": true
+        },
+        {
+          "name": "Promoção",
+          "san": "f8=Q#",
+          "mate": 1,
+          "pv": [
+            "f8=Q#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 20,
+          "ok": true
+        },
+        {
+          "name": "Mate em 2",
+          "san": "Qb7",
+          "mate": 2,
+          "pv": [
+            "Qb7",
+            "Kg8",
+            "Qg7#"
+          ],
+          "depthDone": 3,
+          "reason": "mate demonstrado",
+          "elapsed": 217,
+          "ok": true
+        },
+        {
+          "name": "Mate em 3",
+          "san": "Kf6",
+          "mate": 3,
+          "pv": [
+            "Kf6",
+            "Kg8",
+            "Qg6+",
+            "Kh8",
+            "Qg7#"
+          ],
+          "depthDone": 4,
+          "reason": "limite de tempo",
+          "elapsed": 1019,
+          "ok": true
+        },
+        {
+          "name": "Resistência",
+          "san": "Kh8",
+          "mate": 2,
+          "pv": [
+            "Kh8",
+            "Kg6",
+            "Kg8",
+            "Qc8#"
+          ],
+          "depthDone": 4,
+          "reason": "mate demonstrado",
+          "elapsed": 395,
+          "ok": true
+        },
+        {
+          "name": "Evitar sacrifício",
+          "san": "Nc3",
+          "mate": null,
+          "pv": [
+            "Nc3"
+          ],
+          "depthDone": 1,
+          "reason": "limite de tempo",
+          "elapsed": 1015,
+          "ok": true
+        },
+        {
+          "name": "Inicial",
+          "san": "Nc3",
+          "mate": null,
+          "pv": [
+            "Nc3",
+            "Nc6"
+          ],
+          "depthDone": 2,
+          "reason": "limite de tempo",
+          "elapsed": 1023,
+          "ok": null
+        }
+      ]
+    },
+    {
+      "summary": {
+        "ms": 1000,
+        "motor": "Worker",
+        "depth": 8,
+        "hits": 7,
+        "mates": "2/3/2",
+        "reached": 3,
+        "initial": 3,
+        "median": 1020,
+        "p95": 1036
+      },
+      "rows": [
+        {
+          "name": "Pastor",
+          "san": "Qxf7#",
+          "mate": 1,
+          "pv": [
+            "Qxf7#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 67,
+          "ok": true
+        },
+        {
+          "name": "Louco",
+          "san": "Qh4#",
+          "mate": -1,
+          "pv": [
+            "Qh4#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 55,
+          "ok": true
+        },
+        {
+          "name": "Promoção",
+          "san": "f8=Q#",
+          "mate": 1,
+          "pv": [
+            "f8=Q#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 42,
+          "ok": true
+        },
+        {
+          "name": "Mate em 2",
+          "san": "Qb7",
+          "mate": 2,
+          "pv": [
+            "Qb7",
+            "Kg8",
+            "Qg7#"
+          ],
+          "depthDone": 3,
+          "reason": "mate demonstrado",
+          "elapsed": 498,
+          "ok": true
+        },
+        {
+          "name": "Mate em 3",
+          "san": "Kf6",
+          "mate": 3,
+          "pv": [
+            "Kf6",
+            "Kg8",
+            "Qg6+",
+            "Kh8",
+            "Qg7#"
+          ],
+          "depthDone": 3,
+          "reason": "limite de tempo",
+          "elapsed": 1036,
+          "ok": true
+        },
+        {
+          "name": "Resistência",
+          "san": "Kh8",
+          "mate": 2,
+          "pv": [
+            "Kh8",
+            "Kg6",
+            "Kg8",
+            "Qc8#"
+          ],
+          "depthDone": 4,
+          "reason": "mate demonstrado",
+          "elapsed": 558,
+          "ok": true
+        },
+        {
+          "name": "Evitar sacrifício",
+          "san": "Bc4",
+          "mate": null,
+          "pv": [
+            "Bc4",
+            "Qf6"
+          ],
+          "depthDone": 2,
+          "reason": "limite de tempo",
+          "elapsed": 1024,
+          "ok": true
+        },
+        {
+          "name": "Inicial",
+          "san": "Nc3",
+          "mate": null,
+          "pv": [
+            "Nc3",
+            "Nc6",
+            "Nf3"
+          ],
+          "depthDone": 3,
+          "reason": "limite de tempo",
+          "elapsed": 1020,
+          "ok": null
+        }
+      ]
+    },
+    {
+      "summary": {
+        "ms": 1000,
+        "motor": "Worker",
+        "depth": 12,
+        "hits": 7,
+        "mates": "2/3/2",
+        "reached": 3,
+        "initial": 2,
+        "median": 1017,
+        "p95": 1035
+      },
+      "rows": [
+        {
+          "name": "Pastor",
+          "san": "Qxf7#",
+          "mate": 1,
+          "pv": [
+            "Qxf7#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 49,
+          "ok": true
+        },
+        {
+          "name": "Louco",
+          "san": "Qh4#",
+          "mate": -1,
+          "pv": [
+            "Qh4#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 30,
+          "ok": true
+        },
+        {
+          "name": "Promoção",
+          "san": "f8=Q#",
+          "mate": 1,
+          "pv": [
+            "f8=Q#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 30,
+          "ok": true
+        },
+        {
+          "name": "Mate em 2",
+          "san": "Qb7",
+          "mate": 2,
+          "pv": [
+            "Qb7",
+            "Kg8",
+            "Qg7#"
+          ],
+          "depthDone": 3,
+          "reason": "mate demonstrado",
+          "elapsed": 421,
+          "ok": true
+        },
+        {
+          "name": "Mate em 3",
+          "san": "Kf6",
+          "mate": 3,
+          "pv": [
+            "Kf6",
+            "Kg8",
+            "Qg6+",
+            "Kh8",
+            "Qg7#"
+          ],
+          "depthDone": 3,
+          "reason": "limite de tempo",
+          "elapsed": 1035,
+          "ok": true
+        },
+        {
+          "name": "Resistência",
+          "san": "Kh8",
+          "mate": 2,
+          "pv": [
+            "Kh8",
+            "Kg6",
+            "Kg8",
+            "Qc8#"
+          ],
+          "depthDone": 4,
+          "reason": "mate demonstrado",
+          "elapsed": 511,
+          "ok": true
+        },
+        {
+          "name": "Evitar sacrifício",
+          "san": "Bc4",
+          "mate": null,
+          "pv": [
+            "Bc4",
+            "Qf6"
+          ],
+          "depthDone": 2,
+          "reason": "limite de tempo",
+          "elapsed": 1017,
+          "ok": true
+        },
+        {
+          "name": "Inicial",
+          "san": "Nc3",
+          "mate": null,
+          "pv": [
+            "Nc3",
+            "Nc6"
+          ],
+          "depthDone": 2,
+          "reason": "limite de tempo",
+          "elapsed": 1025,
+          "ok": null
+        }
+      ]
+    },
+    {
+      "summary": {
+        "ms": 1000,
+        "motor": "Worker",
+        "depth": 16,
+        "hits": 7,
+        "mates": "2/3/2",
+        "reached": 3,
+        "initial": 3,
+        "median": 1017,
+        "p95": 1049
+      },
+      "rows": [
+        {
+          "name": "Pastor",
+          "san": "Qxf7#",
+          "mate": 1,
+          "pv": [
+            "Qxf7#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 29,
+          "ok": true
+        },
+        {
+          "name": "Louco",
+          "san": "Qh4#",
+          "mate": -1,
+          "pv": [
+            "Qh4#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 28,
+          "ok": true
+        },
+        {
+          "name": "Promoção",
+          "san": "f8=Q#",
+          "mate": 1,
+          "pv": [
+            "f8=Q#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 23,
+          "ok": true
+        },
+        {
+          "name": "Mate em 2",
+          "san": "Qb7",
+          "mate": 2,
+          "pv": [
+            "Qb7",
+            "Kg8",
+            "Qg7#"
+          ],
+          "depthDone": 3,
+          "reason": "mate demonstrado",
+          "elapsed": 250,
+          "ok": true
+        },
+        {
+          "name": "Mate em 3",
+          "san": "Kf6",
+          "mate": 3,
+          "pv": [
+            "Kf6",
+            "Kg8",
+            "Qg6+",
+            "Kh8",
+            "Qg7#"
+          ],
+          "depthDone": 3,
+          "reason": "limite de tempo",
+          "elapsed": 1017,
+          "ok": true
+        },
+        {
+          "name": "Resistência",
+          "san": "Kh8",
+          "mate": 2,
+          "pv": [
+            "Kh8",
+            "Kg6",
+            "Kg8",
+            "Qc8#"
+          ],
+          "depthDone": 4,
+          "reason": "mate demonstrado",
+          "elapsed": 462,
+          "ok": true
+        },
+        {
+          "name": "Evitar sacrifício",
+          "san": "Nc3",
+          "mate": null,
+          "pv": [
+            "Nc3"
+          ],
+          "depthDone": 1,
+          "reason": "limite de tempo",
+          "elapsed": 1023,
+          "ok": true
+        },
+        {
+          "name": "Inicial",
+          "san": "Nc3",
+          "mate": null,
+          "pv": [
+            "Nc3",
+            "Nc6",
+            "Nf3"
+          ],
+          "depthDone": 3,
+          "reason": "limite de tempo",
+          "elapsed": 1049,
+          "ok": null
+        }
+      ]
+    },
+    {
+      "summary": {
+        "ms": 1000,
+        "motor": "Worker",
+        "depth": 20,
+        "hits": 7,
+        "mates": "2/3/2",
+        "reached": 3,
+        "initial": 3,
+        "median": 1015,
+        "p95": 1024
+      },
+      "rows": [
+        {
+          "name": "Pastor",
+          "san": "Qxf7#",
+          "mate": 1,
+          "pv": [
+            "Qxf7#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 37,
+          "ok": true
+        },
+        {
+          "name": "Louco",
+          "san": "Qh4#",
+          "mate": -1,
+          "pv": [
+            "Qh4#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 25,
+          "ok": true
+        },
+        {
+          "name": "Promoção",
+          "san": "f8=Q#",
+          "mate": 1,
+          "pv": [
+            "f8=Q#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 19,
+          "ok": true
+        },
+        {
+          "name": "Mate em 2",
+          "san": "Qb7",
+          "mate": 2,
+          "pv": [
+            "Qb7",
+            "Kg8",
+            "Qg7#"
+          ],
+          "depthDone": 3,
+          "reason": "mate demonstrado",
+          "elapsed": 187,
+          "ok": true
+        },
+        {
+          "name": "Mate em 3",
+          "san": "Kf6",
+          "mate": 3,
+          "pv": [
+            "Kf6",
+            "Kg8",
+            "Qg6+",
+            "Kh8",
+            "Qg7#"
+          ],
+          "depthDone": 4,
+          "reason": "limite de tempo",
+          "elapsed": 1015,
+          "ok": true
+        },
+        {
+          "name": "Resistência",
+          "san": "Kh8",
+          "mate": 2,
+          "pv": [
+            "Kh8",
+            "Kg6",
+            "Kg8",
+            "Qc8#"
+          ],
+          "depthDone": 4,
+          "reason": "mate demonstrado",
+          "elapsed": 597,
+          "ok": true
+        },
+        {
+          "name": "Evitar sacrifício",
+          "san": "Nc3",
+          "mate": null,
+          "pv": [
+            "Nc3"
+          ],
+          "depthDone": 1,
+          "reason": "limite de tempo",
+          "elapsed": 1024,
+          "ok": true
+        },
+        {
+          "name": "Inicial",
+          "san": "Nc3",
+          "mate": null,
+          "pv": [
+            "Nc3",
+            "Nc6",
+            "Nf3"
+          ],
+          "depthDone": 3,
+          "reason": "limite de tempo",
+          "elapsed": 1018,
+          "ok": null
+        }
+      ]
+    },
+    {
+      "summary": {
+        "ms": 1000,
+        "motor": "Worker",
+        "depth": 24,
+        "hits": 7,
+        "mates": "2/3/2",
+        "reached": 3,
+        "initial": 3,
+        "median": 1012,
+        "p95": 1017
+      },
+      "rows": [
+        {
+          "name": "Pastor",
+          "san": "Qxf7#",
+          "mate": 1,
+          "pv": [
+            "Qxf7#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 35,
+          "ok": true
+        },
+        {
+          "name": "Louco",
+          "san": "Qh4#",
+          "mate": -1,
+          "pv": [
+            "Qh4#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 28,
+          "ok": true
+        },
+        {
+          "name": "Promoção",
+          "san": "f8=Q#",
+          "mate": 1,
+          "pv": [
+            "f8=Q#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 23,
+          "ok": true
+        },
+        {
+          "name": "Mate em 2",
+          "san": "Qb7",
+          "mate": 2,
+          "pv": [
+            "Qb7",
+            "Kg8",
+            "Qg7#"
+          ],
+          "depthDone": 3,
+          "reason": "mate demonstrado",
+          "elapsed": 254,
+          "ok": true
+        },
+        {
+          "name": "Mate em 3",
+          "san": "Kf6",
+          "mate": 3,
+          "pv": [
+            "Kf6",
+            "Kg8",
+            "Qg6+",
+            "Kh8",
+            "Qg7#"
+          ],
+          "depthDone": 4,
+          "reason": "limite de tempo",
+          "elapsed": 1017,
+          "ok": true
+        },
+        {
+          "name": "Resistência",
+          "san": "Kh8",
+          "mate": 2,
+          "pv": [
+            "Kh8",
+            "Kg6",
+            "Kg8",
+            "Qc8#"
+          ],
+          "depthDone": 4,
+          "reason": "mate demonstrado",
+          "elapsed": 309,
+          "ok": true
+        },
+        {
+          "name": "Evitar sacrifício",
+          "san": "Bc4",
+          "mate": null,
+          "pv": [
+            "Bc4",
+            "Qf6"
+          ],
+          "depthDone": 2,
+          "reason": "limite de tempo",
+          "elapsed": 1013,
+          "ok": true
+        },
+        {
+          "name": "Inicial",
+          "san": "Nc3",
+          "mate": null,
+          "pv": [
+            "Nc3",
+            "Nc6",
+            "Nf3"
+          ],
+          "depthDone": 3,
+          "reason": "limite de tempo",
+          "elapsed": 1012,
+          "ok": null
+        }
+      ]
+    },
+    {
+      "summary": {
+        "ms": 1000,
+        "motor": "Worker",
+        "depth": 30,
+        "hits": 7,
+        "mates": "2/3/2",
+        "reached": 3,
+        "initial": 3,
+        "median": 1013,
+        "p95": 1014
+      },
+      "rows": [
+        {
+          "name": "Pastor",
+          "san": "Qxf7#",
+          "mate": 1,
+          "pv": [
+            "Qxf7#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 19,
+          "ok": true
+        },
+        {
+          "name": "Louco",
+          "san": "Qh4#",
+          "mate": -1,
+          "pv": [
+            "Qh4#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 17,
+          "ok": true
+        },
+        {
+          "name": "Promoção",
+          "san": "f8=Q#",
+          "mate": 1,
+          "pv": [
+            "f8=Q#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 16,
+          "ok": true
+        },
+        {
+          "name": "Mate em 2",
+          "san": "Qb7",
+          "mate": 2,
+          "pv": [
+            "Qb7",
+            "Kg8",
+            "Qg7#"
+          ],
+          "depthDone": 3,
+          "reason": "mate demonstrado",
+          "elapsed": 163,
+          "ok": true
+        },
+        {
+          "name": "Mate em 3",
+          "san": "Kf6",
+          "mate": 3,
+          "pv": [
+            "Kf6",
+            "Kg8",
+            "Qg6+",
+            "Kh8",
+            "Qg7#"
+          ],
+          "depthDone": 4,
+          "reason": "limite de tempo",
+          "elapsed": 1013,
+          "ok": true
+        },
+        {
+          "name": "Resistência",
+          "san": "Kh8",
+          "mate": 2,
+          "pv": [
+            "Kh8",
+            "Kg6",
+            "Kg8",
+            "Qc8#"
+          ],
+          "depthDone": 4,
+          "reason": "mate demonstrado",
+          "elapsed": 303,
+          "ok": true
+        },
+        {
+          "name": "Evitar sacrifício",
+          "san": "Bc4",
+          "mate": null,
+          "pv": [
+            "Bc4",
+            "Qf6"
+          ],
+          "depthDone": 2,
+          "reason": "limite de tempo",
+          "elapsed": 1014,
+          "ok": true
+        },
+        {
+          "name": "Inicial",
+          "san": "Nc3",
+          "mate": null,
+          "pv": [
+            "Nc3",
+            "Nc6",
+            "Nf3"
+          ],
+          "depthDone": 3,
+          "reason": "limite de tempo",
+          "elapsed": 1014,
+          "ok": null
+        }
+      ]
+    },
+    {
+      "summary": {
+        "ms": 5000,
+        "motor": "Stockfish",
+        "depth": 4,
+        "hits": 7,
+        "mates": "2/3/2",
+        "reached": 4,
+        "initial": 4,
+        "median": 7,
+        "p95": 10
+      },
+      "rows": [
+        {
+          "name": "Pastor",
+          "san": "Qxf7#",
+          "mate": 1,
+          "pv": [
+            "Qxf7#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 9,
+          "ok": true
+        },
+        {
+          "name": "Louco",
+          "san": "Qh4#",
+          "mate": -1,
+          "pv": [
+            "Qh4#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 5,
+          "ok": true
+        },
+        {
+          "name": "Promoção",
+          "san": "f8=Q#",
+          "mate": 1,
+          "pv": [
+            "f8=Q#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 3,
+          "ok": true
+        },
+        {
+          "name": "Mate em 2",
+          "san": "Kg6",
+          "mate": 2,
+          "pv": [
+            "Kg6",
+            "Kg8",
+            "Qb8#"
+          ],
+          "depthDone": 4,
+          "reason": "profundidade",
+          "elapsed": 7,
+          "ok": true
+        },
+        {
+          "name": "Mate em 3",
+          "san": "Kf6",
+          "mate": 3,
+          "pv": [
+            "Kf6",
+            "Kg8",
+            "Qb7",
+            "Kf8",
+            "Qb8#"
+          ],
+          "depthDone": 4,
+          "reason": "profundidade",
+          "elapsed": 7,
+          "ok": true
+        },
+        {
+          "name": "Resistência",
+          "san": "Kh8",
+          "mate": 2,
+          "pv": [
+            "Kh8",
+            "Qg4",
+            "Kh7",
+            "Qg7#"
+          ],
+          "depthDone": 4,
+          "reason": "profundidade",
+          "elapsed": 5,
+          "ok": true
+        },
+        {
+          "name": "Evitar sacrifício",
+          "san": "Bc4",
+          "mate": null,
+          "pv": [
+            "Bc4",
+            "g6",
+            "Qf3",
+            "Nf6"
+          ],
+          "depthDone": 4,
+          "reason": "profundidade",
+          "elapsed": 10,
+          "ok": true
+        },
+        {
+          "name": "Inicial",
+          "san": "Nf3",
+          "mate": null,
+          "pv": [
+            "Nf3",
+            "d5",
+            "d4",
+            "Nf6"
+          ],
+          "depthDone": 4,
+          "reason": "profundidade",
+          "elapsed": 7,
+          "ok": null
+        }
+      ]
+    },
+    {
+      "summary": {
+        "ms": 5000,
+        "motor": "Stockfish",
+        "depth": 6,
+        "hits": 7,
+        "mates": "2/3/2",
+        "reached": 6,
+        "initial": 6,
+        "median": 6,
+        "p95": 12
+      },
+      "rows": [
+        {
+          "name": "Pastor",
+          "san": "Qxf7#",
+          "mate": 1,
+          "pv": [
+            "Qxf7#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 6,
+          "ok": true
+        },
+        {
+          "name": "Louco",
+          "san": "Qh4#",
+          "mate": -1,
+          "pv": [
+            "Qh4#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 4,
+          "ok": true
+        },
+        {
+          "name": "Promoção",
+          "san": "f8=Q#",
+          "mate": 1,
+          "pv": [
+            "f8=Q#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 3,
+          "ok": true
+        },
+        {
+          "name": "Mate em 2",
+          "san": "Qg1",
+          "mate": 2,
+          "pv": [
+            "Qg1",
+            "Kh7",
+            "Qg7#"
+          ],
+          "depthDone": 6,
+          "reason": "profundidade",
+          "elapsed": 6,
+          "ok": true
+        },
+        {
+          "name": "Mate em 3",
+          "san": "Kf6",
+          "mate": 3,
+          "pv": [
+            "Kf6",
+            "Kg8",
+            "Qb7",
+            "Kf8",
+            "Qb8#"
+          ],
+          "depthDone": 6,
+          "reason": "profundidade",
+          "elapsed": 6,
+          "ok": true
+        },
+        {
+          "name": "Resistência",
+          "san": "Kh8",
+          "mate": 2,
+          "pv": [
+            "Kh8",
+            "Qg4",
+            "Kh7",
+            "Qg7#"
+          ],
+          "depthDone": 6,
+          "reason": "profundidade",
+          "elapsed": 4,
+          "ok": true
+        },
+        {
+          "name": "Evitar sacrifício",
+          "san": "Bc4",
+          "mate": null,
+          "pv": [
+            "Bc4",
+            "g6",
+            "Qf3",
+            "Nf6",
+            "Ne2",
+            "Bg7"
+          ],
+          "depthDone": 6,
+          "reason": "profundidade",
+          "elapsed": 12,
+          "ok": true
+        },
+        {
+          "name": "Inicial",
+          "san": "d4",
+          "mate": null,
+          "pv": [
+            "d4",
+            "Nf6",
+            "c4",
+            "c6",
+            "Nf3",
+            "d5"
+          ],
+          "depthDone": 6,
+          "reason": "profundidade",
+          "elapsed": 8,
+          "ok": null
+        }
+      ]
+    },
+    {
+      "summary": {
+        "ms": 5000,
+        "motor": "Stockfish",
+        "depth": 8,
+        "hits": 7,
+        "mates": "2/3/2",
+        "reached": 8,
+        "initial": 8,
+        "median": 7,
+        "p95": 21
+      },
+      "rows": [
+        {
+          "name": "Pastor",
+          "san": "Qxf7#",
+          "mate": 1,
+          "pv": [
+            "Qxf7#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 6,
+          "ok": true
+        },
+        {
+          "name": "Louco",
+          "san": "Qh4#",
+          "mate": -1,
+          "pv": [
+            "Qh4#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 5,
+          "ok": true
+        },
+        {
+          "name": "Promoção",
+          "san": "f8=Q#",
+          "mate": 1,
+          "pv": [
+            "f8=Q#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 3,
+          "ok": true
+        },
+        {
+          "name": "Mate em 2",
+          "san": "Qg1",
+          "mate": 2,
+          "pv": [
+            "Qg1",
+            "Kh7",
+            "Qg7#"
+          ],
+          "depthDone": 8,
+          "reason": "profundidade",
+          "elapsed": 6,
+          "ok": true
+        },
+        {
+          "name": "Mate em 3",
+          "san": "Kf6",
+          "mate": 3,
+          "pv": [
+            "Kf6",
+            "Kg8",
+            "Qb7",
+            "Kf8",
+            "Qb8#"
+          ],
+          "depthDone": 8,
+          "reason": "profundidade",
+          "elapsed": 7,
+          "ok": true
+        },
+        {
+          "name": "Resistência",
+          "san": "Kh8",
+          "mate": 2,
+          "pv": [
+            "Kh8",
+            "Qg4",
+            "Kh7",
+            "Qg7#"
+          ],
+          "depthDone": 8,
+          "reason": "profundidade",
+          "elapsed": 4,
+          "ok": true
+        },
+        {
+          "name": "Evitar sacrifício",
+          "san": "Bc4",
+          "mate": null,
+          "pv": [
+            "Bc4",
+            "g6",
+            "Qf3",
+            "Nf6",
+            "Ne2",
+            "Bg7",
+            "d3",
+            "O-O"
+          ],
+          "depthDone": 8,
+          "reason": "profundidade",
+          "elapsed": 21,
+          "ok": true
+        },
+        {
+          "name": "Inicial",
+          "san": "e4",
+          "mate": null,
+          "pv": [
+            "e4",
+            "e5",
+            "Nf3",
+            "Nc6",
+            "d4",
+            "exd4",
+            "Nxd4",
+            "Nf6",
+            "Nxc6",
+            "bxc6"
+          ],
+          "depthDone": 8,
+          "reason": "profundidade",
+          "elapsed": 11,
+          "ok": null
+        }
+      ]
+    },
+    {
+      "summary": {
+        "ms": 5000,
+        "motor": "Stockfish",
+        "depth": 12,
+        "hits": 7,
+        "mates": "2/3/2",
+        "reached": 12,
+        "initial": 12,
+        "median": 7,
+        "p95": 98
+      },
+      "rows": [
+        {
+          "name": "Pastor",
+          "san": "Qxf7#",
+          "mate": 1,
+          "pv": [
+            "Qxf7#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 5,
+          "ok": true
+        },
+        {
+          "name": "Louco",
+          "san": "Qh4#",
+          "mate": -1,
+          "pv": [
+            "Qh4#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 5,
+          "ok": true
+        },
+        {
+          "name": "Promoção",
+          "san": "f8=Q#",
+          "mate": 1,
+          "pv": [
+            "f8=Q#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 3,
+          "ok": true
+        },
+        {
+          "name": "Mate em 2",
+          "san": "Kg6",
+          "mate": 2,
+          "pv": [
+            "Kg6",
+            "Kg8",
+            "Qb8#"
+          ],
+          "depthDone": 12,
+          "reason": "profundidade",
+          "elapsed": 6,
+          "ok": true
+        },
+        {
+          "name": "Mate em 3",
+          "san": "Qg1",
+          "mate": 3,
+          "pv": [
+            "Qg1",
+            "Kh7",
+            "Kf6",
+            "Kh6",
+            "Qh2#"
+          ],
+          "depthDone": 12,
+          "reason": "profundidade",
+          "elapsed": 7,
+          "ok": true
+        },
+        {
+          "name": "Resistência",
+          "san": "Kh8",
+          "mate": 2,
+          "pv": [
+            "Kh8",
+            "Qg4",
+            "Kh7",
+            "Qg7#"
+          ],
+          "depthDone": 12,
+          "reason": "profundidade",
+          "elapsed": 4,
+          "ok": true
+        },
+        {
+          "name": "Evitar sacrifício",
+          "san": "Bc4",
+          "mate": null,
+          "pv": [
+            "Bc4",
+            "g6",
+            "Qf3",
+            "Nf6",
+            "Ne2",
+            "d6",
+            "Nbc3",
+            "Bg7",
+            "d3",
+            "O-O",
+            "a3",
+            "h6",
+            "Qg3",
+            "Ne7",
+            "h3",
+            "d5"
+          ],
+          "depthDone": 12,
+          "reason": "profundidade",
+          "elapsed": 98,
+          "ok": true
+        },
+        {
+          "name": "Inicial",
+          "san": "d4",
+          "mate": null,
+          "pv": [
+            "d4",
+            "d5",
+            "c4",
+            "c6",
+            "Nc3",
+            "dxc4",
+            "e3",
+            "b5",
+            "a4",
+            "b4",
+            "Ne4",
+            "Qd5",
+            "Nd2"
+          ],
+          "depthDone": 12,
+          "reason": "profundidade",
+          "elapsed": 82,
+          "ok": null
+        }
+      ]
+    },
+    {
+      "summary": {
+        "ms": 5000,
+        "motor": "Stockfish",
+        "depth": 16,
+        "hits": 7,
+        "mates": "2/3/2",
+        "reached": 16,
+        "initial": 16,
+        "median": 7,
+        "p95": 714
+      },
+      "rows": [
+        {
+          "name": "Pastor",
+          "san": "Qxf7#",
+          "mate": 1,
+          "pv": [
+            "Qxf7#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 6,
+          "ok": true
+        },
+        {
+          "name": "Louco",
+          "san": "Qh4#",
+          "mate": -1,
+          "pv": [
+            "Qh4#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 5,
+          "ok": true
+        },
+        {
+          "name": "Promoção",
+          "san": "f8=Q#",
+          "mate": 1,
+          "pv": [
+            "f8=Q#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 3,
+          "ok": true
+        },
+        {
+          "name": "Mate em 2",
+          "san": "Qg1",
+          "mate": 2,
+          "pv": [
+            "Qg1",
+            "Kh7",
+            "Qg7#"
+          ],
+          "depthDone": 16,
+          "reason": "profundidade",
+          "elapsed": 7,
+          "ok": true
+        },
+        {
+          "name": "Mate em 3",
+          "san": "Qb7",
+          "mate": 3,
+          "pv": [
+            "Qb7",
+            "Kg8",
+            "Kf6",
+            "Kf8",
+            "Qb8#"
+          ],
+          "depthDone": 16,
+          "reason": "profundidade",
+          "elapsed": 7,
+          "ok": true
+        },
+        {
+          "name": "Resistência",
+          "san": "Kh8",
+          "mate": 2,
+          "pv": [
+            "Kh8",
+            "Qg4",
+            "Kh7",
+            "Qg7#"
+          ],
+          "depthDone": 16,
+          "reason": "profundidade",
+          "elapsed": 5,
+          "ok": true
+        },
+        {
+          "name": "Evitar sacrifício",
+          "san": "Bc4",
+          "mate": null,
+          "pv": [
+            "Bc4",
+            "g6",
+            "Qf3",
+            "Nf6",
+            "Ne2",
+            "Bg7",
+            "Nbc3",
+            "O-O",
+            "d3",
+            "d6",
+            "a3",
+            "h6",
+            "Qg3",
+            "Ne7",
+            "h3",
+            "c6"
+          ],
+          "depthDone": 16,
+          "reason": "profundidade",
+          "elapsed": 714,
+          "ok": true
+        },
+        {
+          "name": "Inicial",
+          "san": "d4",
+          "mate": null,
+          "pv": [
+            "d4",
+            "Nf6",
+            "c4",
+            "e6",
+            "Nf3",
+            "Be7",
+            "g3",
+            "d5",
+            "Bg2",
+            "O-O",
+            "O-O",
+            "dxc4",
+            "Qc2",
+            "a6",
+            "a4",
+            "c5"
+          ],
+          "depthDone": 16,
+          "reason": "profundidade",
+          "elapsed": 582,
+          "ok": null
+        }
+      ]
+    },
+    {
+      "summary": {
+        "ms": 5000,
+        "motor": "Stockfish",
+        "depth": 20,
+        "hits": 7,
+        "mates": "2/3/2",
+        "reached": 20,
+        "initial": 20,
+        "median": 9,
+        "p95": 3372
+      },
+      "rows": [
+        {
+          "name": "Pastor",
+          "san": "Qxf7#",
+          "mate": 1,
+          "pv": [
+            "Qxf7#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 6,
+          "ok": true
+        },
+        {
+          "name": "Louco",
+          "san": "Qh4#",
+          "mate": -1,
+          "pv": [
+            "Qh4#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 5,
+          "ok": true
+        },
+        {
+          "name": "Promoção",
+          "san": "f8=Q#",
+          "mate": 1,
+          "pv": [
+            "f8=Q#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 3,
+          "ok": true
+        },
+        {
+          "name": "Mate em 2",
+          "san": "Kg6",
+          "mate": 2,
+          "pv": [
+            "Kg6",
+            "Kg8",
+            "Qb8#"
+          ],
+          "depthDone": 20,
+          "reason": "profundidade",
+          "elapsed": 8,
+          "ok": true
+        },
+        {
+          "name": "Mate em 3",
+          "san": "Qg1",
+          "mate": 3,
+          "pv": [
+            "Qg1",
+            "Kh7",
+            "Kf6",
+            "Kh6",
+            "Qh2#"
+          ],
+          "depthDone": 20,
+          "reason": "profundidade",
+          "elapsed": 9,
+          "ok": true
+        },
+        {
+          "name": "Resistência",
+          "san": "Kh8",
+          "mate": 2,
+          "pv": [
+            "Kh8",
+            "Qg4",
+            "Kh7",
+            "Qg7#"
+          ],
+          "depthDone": 20,
+          "reason": "profundidade",
+          "elapsed": 5,
+          "ok": true
+        },
+        {
+          "name": "Evitar sacrifício",
+          "san": "Bc4",
+          "mate": null,
+          "pv": [
+            "Bc4",
+            "g6",
+            "Qf3",
+            "Nf6",
+            "Ne2",
+            "Bg7",
+            "d3",
+            "O-O",
+            "Nbc3",
+            "a5",
+            "a3",
+            "Nd4",
+            "Nxd4",
+            "exd4",
+            "Nd5",
+            "Nxd5"
+          ],
+          "depthDone": 20,
+          "reason": "profundidade",
+          "elapsed": 3372,
+          "ok": true
+        },
+        {
+          "name": "Inicial",
+          "san": "Nf3",
+          "mate": null,
+          "pv": [
+            "Nf3",
+            "d5",
+            "d4",
+            "e6",
+            "c4",
+            "Nf6",
+            "g3",
+            "Nc6",
+            "Bg2",
+            "dxc4",
+            "Qa4",
+            "Bb4+",
+            "Bd2",
+            "Nd5",
+            "Bxb4",
+            "Nxb4"
+          ],
+          "depthDone": 20,
+          "reason": "profundidade",
+          "elapsed": 2227,
+          "ok": null
+        }
+      ]
+    },
+    {
+      "summary": {
+        "ms": 5000,
+        "motor": "Stockfish",
+        "depth": 24,
+        "hits": 7,
+        "mates": "2/3/2",
+        "reached": 24,
+        "initial": 24,
+        "median": 11,
+        "p95": 5014
+      },
+      "rows": [
+        {
+          "name": "Pastor",
+          "san": "Qxf7#",
+          "mate": 1,
+          "pv": [
+            "Qxf7#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 8,
+          "ok": true
+        },
+        {
+          "name": "Louco",
+          "san": "Qh4#",
+          "mate": -1,
+          "pv": [
+            "Qh4#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 6,
+          "ok": true
+        },
+        {
+          "name": "Promoção",
+          "san": "f8=Q#",
+          "mate": 1,
+          "pv": [
+            "f8=Q#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 4,
+          "ok": true
+        },
+        {
+          "name": "Mate em 2",
+          "san": "Kg6",
+          "mate": 2,
+          "pv": [
+            "Kg6",
+            "Kg8",
+            "Qb8#"
+          ],
+          "depthDone": 24,
+          "reason": "profundidade",
+          "elapsed": 9,
+          "ok": true
+        },
+        {
+          "name": "Mate em 3",
+          "san": "Qg1",
+          "mate": 3,
+          "pv": [
+            "Qg1",
+            "Kh7",
+            "Kf6",
+            "Kh6",
+            "Qh2#"
+          ],
+          "depthDone": 24,
+          "reason": "profundidade",
+          "elapsed": 11,
+          "ok": true
+        },
+        {
+          "name": "Resistência",
+          "san": "Kh8",
+          "mate": 2,
+          "pv": [
+            "Kh8",
+            "Qg4",
+            "Kh7",
+            "Qg7#"
+          ],
+          "depthDone": 24,
+          "reason": "profundidade",
+          "elapsed": 6,
+          "ok": true
+        },
+        {
+          "name": "Evitar sacrifício",
+          "san": "Bc4",
+          "mate": null,
+          "pv": [
+            "Bc4",
+            "g6",
+            "Qf3",
+            "Nf6",
+            "Ne2",
+            "Bg7",
+            "Nbc3",
+            "d6",
+            "d3",
+            "O-O",
+            "O-O",
+            "h6",
+            "a3",
+            "Kh7",
+            "h3",
+            "a5"
+          ],
+          "depthDone": 21,
+          "reason": "limite de tempo",
+          "elapsed": 5014,
+          "ok": true
+        },
+        {
+          "name": "Inicial",
+          "san": "d4",
+          "mate": null,
+          "pv": [
+            "d4",
+            "Nf6",
+            "c4",
+            "e6",
+            "g3",
+            "d5",
+            "Nf3",
+            "Be7",
+            "Bg2",
+            "O-O",
+            "O-O",
+            "dxc4",
+            "Ne5",
+            "Nc6",
+            "Bxc6",
+            "bxc6"
+          ],
+          "depthDone": 24,
+          "reason": "profundidade",
+          "elapsed": 4558,
+          "ok": null
+        }
+      ]
+    },
+    {
+      "summary": {
+        "ms": 5000,
+        "motor": "Stockfish",
+        "depth": 30,
+        "hits": 7,
+        "mates": "2/3/2",
+        "reached": 30,
+        "initial": 21,
+        "median": 18,
+        "p95": 5036
+      },
+      "rows": [
+        {
+          "name": "Pastor",
+          "san": "Qxf7#",
+          "mate": 1,
+          "pv": [
+            "Qxf7#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 10,
+          "ok": true
+        },
+        {
+          "name": "Louco",
+          "san": "Qh4#",
+          "mate": -1,
+          "pv": [
+            "Qh4#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 10,
+          "ok": true
+        },
+        {
+          "name": "Promoção",
+          "san": "f8=Q#",
+          "mate": 1,
+          "pv": [
+            "f8=Q#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 6,
+          "ok": true
+        },
+        {
+          "name": "Mate em 2",
+          "san": "Kg6",
+          "mate": 2,
+          "pv": [
+            "Kg6",
+            "Kg8",
+            "Qb8#"
+          ],
+          "depthDone": 30,
+          "reason": "profundidade",
+          "elapsed": 14,
+          "ok": true
+        },
+        {
+          "name": "Mate em 3",
+          "san": "Kf6",
+          "mate": 3,
+          "pv": [
+            "Kf6",
+            "Kg8",
+            "Qb7",
+            "Kf8",
+            "Qb8#"
+          ],
+          "depthDone": 30,
+          "reason": "profundidade",
+          "elapsed": 18,
+          "ok": true
+        },
+        {
+          "name": "Resistência",
+          "san": "Kh8",
+          "mate": 2,
+          "pv": [
+            "Kh8",
+            "Qg4",
+            "Kh7",
+            "Qg7#"
+          ],
+          "depthDone": 30,
+          "reason": "profundidade",
+          "elapsed": 11,
+          "ok": true
+        },
+        {
+          "name": "Evitar sacrifício",
+          "san": "Bc4",
+          "mate": null,
+          "pv": [
+            "Bc4",
+            "g6",
+            "Qf3",
+            "Nf6",
+            "Ne2",
+            "Bg7",
+            "Nbc3",
+            "O-O",
+            "d3",
+            "d6",
+            "a3",
+            "h6",
+            "Bd2",
+            "Nd4",
+            "Nxd4",
+            "exd4"
+          ],
+          "depthDone": 17,
+          "reason": "limite de tempo",
+          "elapsed": 5036,
+          "ok": true
+        },
+        {
+          "name": "Inicial",
+          "san": "Nf3",
+          "mate": null,
+          "pv": [
+            "Nf3",
+            "d5",
+            "d4",
+            "e6",
+            "c4",
+            "dxc4",
+            "e3",
+            "a6",
+            "Bxc4",
+            "c5",
+            "O-O",
+            "Nf6",
+            "a4",
+            "Nc6",
+            "Qe2",
+            "Qc7"
+          ],
+          "depthDone": 21,
+          "reason": "limite de tempo",
+          "elapsed": 5015,
+          "ok": null
+        }
+      ]
+    },
+    {
+      "summary": {
+        "ms": 5000,
+        "motor": "Worker",
+        "depth": 4,
+        "hits": 7,
+        "mates": "2/3/2",
+        "reached": 3,
+        "initial": 3,
+        "median": 1719,
+        "p95": 5056
+      },
+      "rows": [
+        {
+          "name": "Pastor",
+          "san": "Qxf7#",
+          "mate": 1,
+          "pv": [
+            "Qxf7#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 39,
+          "ok": true
+        },
+        {
+          "name": "Louco",
+          "san": "Qh4#",
+          "mate": -1,
+          "pv": [
+            "Qh4#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 44,
+          "ok": true
+        },
+        {
+          "name": "Promoção",
+          "san": "f8=Q#",
+          "mate": 1,
+          "pv": [
+            "f8=Q#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 34,
+          "ok": true
+        },
+        {
+          "name": "Mate em 2",
+          "san": "Qb7",
+          "mate": 2,
+          "pv": [
+            "Qb7",
+            "Kg8",
+            "Qg7#"
+          ],
+          "depthDone": 3,
+          "reason": "mate demonstrado",
+          "elapsed": 338,
+          "ok": true
+        },
+        {
+          "name": "Mate em 3",
+          "san": "Kf6",
+          "mate": 3,
+          "pv": [
+            "Kf6",
+            "Kg8",
+            "Qg6+",
+            "Kh8",
+            "Qg7#"
+          ],
+          "depthDone": 4,
+          "reason": "profundidade",
+          "elapsed": 1719,
+          "ok": true
+        },
+        {
+          "name": "Resistência",
+          "san": "Kh8",
+          "mate": 2,
+          "pv": [
+            "Kh8",
+            "Kg6",
+            "Kg8",
+            "Qc8#"
+          ],
+          "depthDone": 4,
+          "reason": "mate demonstrado",
+          "elapsed": 873,
+          "ok": true
+        },
+        {
+          "name": "Evitar sacrifício",
+          "san": "Bc4",
+          "mate": null,
+          "pv": [
+            "Bc4",
+            "Qf6"
+          ],
+          "depthDone": 2,
+          "reason": "limite de tempo",
+          "elapsed": 5030,
+          "ok": true
+        },
+        {
+          "name": "Inicial",
+          "san": "Nc3",
+          "mate": null,
+          "pv": [
+            "Nc3",
+            "Nc6",
+            "Nf3"
+          ],
+          "depthDone": 3,
+          "reason": "limite de tempo",
+          "elapsed": 5056,
+          "ok": null
+        }
+      ]
+    },
+    {
+      "summary": {
+        "ms": 5000,
+        "motor": "Worker",
+        "depth": 6,
+        "hits": 7,
+        "mates": "2/3/2",
+        "reached": 4,
+        "initial": 4,
+        "median": 4353,
+        "p95": 5014
+      },
+      "rows": [
+        {
+          "name": "Pastor",
+          "san": "Qxf7#",
+          "mate": 1,
+          "pv": [
+            "Qxf7#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 31,
+          "ok": true
+        },
+        {
+          "name": "Louco",
+          "san": "Qh4#",
+          "mate": -1,
+          "pv": [
+            "Qh4#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 28,
+          "ok": true
+        },
+        {
+          "name": "Promoção",
+          "san": "f8=Q#",
+          "mate": 1,
+          "pv": [
+            "f8=Q#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 24,
+          "ok": true
+        },
+        {
+          "name": "Mate em 2",
+          "san": "Qb7",
+          "mate": 2,
+          "pv": [
+            "Qb7",
+            "Kg8",
+            "Qg7#"
+          ],
+          "depthDone": 3,
+          "reason": "mate demonstrado",
+          "elapsed": 216,
+          "ok": true
+        },
+        {
+          "name": "Mate em 3",
+          "san": "Kf6",
+          "mate": 3,
+          "pv": [
+            "Kf6",
+            "Kg8",
+            "Qg6+",
+            "Kh8",
+            "Qg7#"
+          ],
+          "depthDone": 5,
+          "reason": "mate demonstrado",
+          "elapsed": 4353,
+          "ok": true
+        },
+        {
+          "name": "Resistência",
+          "san": "Kh8",
+          "mate": 2,
+          "pv": [
+            "Kh8",
+            "Kg6",
+            "Kg8",
+            "Qc8#"
+          ],
+          "depthDone": 4,
+          "reason": "mate demonstrado",
+          "elapsed": 303,
+          "ok": true
+        },
+        {
+          "name": "Evitar sacrifício",
+          "san": "Bc4",
+          "mate": null,
+          "pv": [
+            "Bc4",
+            "g6",
+            "Qf3"
+          ],
+          "depthDone": 3,
+          "reason": "limite de tempo",
+          "elapsed": 5014,
+          "ok": true
+        },
+        {
+          "name": "Inicial",
+          "san": "Nc3",
+          "mate": null,
+          "pv": [
+            "Nc3",
+            "Nc6",
+            "Nf3",
+            "Nf6"
+          ],
+          "depthDone": 4,
+          "reason": "limite de tempo",
+          "elapsed": 5014,
+          "ok": null
+        }
+      ]
+    },
+    {
+      "summary": {
+        "ms": 5000,
+        "motor": "Worker",
+        "depth": 8,
+        "hits": 7,
+        "mates": "2/3/2",
+        "reached": 4,
+        "initial": 4,
+        "median": 3728,
+        "p95": 5023
+      },
+      "rows": [
+        {
+          "name": "Pastor",
+          "san": "Qxf7#",
+          "mate": 1,
+          "pv": [
+            "Qxf7#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 19,
+          "ok": true
+        },
+        {
+          "name": "Louco",
+          "san": "Qh4#",
+          "mate": -1,
+          "pv": [
+            "Qh4#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 18,
+          "ok": true
+        },
+        {
+          "name": "Promoção",
+          "san": "f8=Q#",
+          "mate": 1,
+          "pv": [
+            "f8=Q#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 16,
+          "ok": true
+        },
+        {
+          "name": "Mate em 2",
+          "san": "Qb7",
+          "mate": 2,
+          "pv": [
+            "Qb7",
+            "Kg8",
+            "Qg7#"
+          ],
+          "depthDone": 3,
+          "reason": "mate demonstrado",
+          "elapsed": 166,
+          "ok": true
+        },
+        {
+          "name": "Mate em 3",
+          "san": "Kf6",
+          "mate": 3,
+          "pv": [
+            "Kf6",
+            "Kg8",
+            "Qg6+",
+            "Kh8",
+            "Qg7#"
+          ],
+          "depthDone": 5,
+          "reason": "mate demonstrado",
+          "elapsed": 3728,
+          "ok": true
+        },
+        {
+          "name": "Resistência",
+          "san": "Kh8",
+          "mate": 2,
+          "pv": [
+            "Kh8",
+            "Kg6",
+            "Kg8",
+            "Qc8#"
+          ],
+          "depthDone": 4,
+          "reason": "mate demonstrado",
+          "elapsed": 299,
+          "ok": true
+        },
+        {
+          "name": "Evitar sacrifício",
+          "san": "Bc4",
+          "mate": null,
+          "pv": [
+            "Bc4",
+            "g6",
+            "Qf3"
+          ],
+          "depthDone": 3,
+          "reason": "limite de tempo",
+          "elapsed": 5013,
+          "ok": true
+        },
+        {
+          "name": "Inicial",
+          "san": "Nc3",
+          "mate": null,
+          "pv": [
+            "Nc3",
+            "Nc6",
+            "Nf3",
+            "Nf6"
+          ],
+          "depthDone": 4,
+          "reason": "limite de tempo",
+          "elapsed": 5023,
+          "ok": null
+        }
+      ]
+    },
+    {
+      "summary": {
+        "ms": 5000,
+        "motor": "Worker",
+        "depth": 12,
+        "hits": 7,
+        "mates": "2/3/2",
+        "reached": 4,
+        "initial": 4,
+        "median": 3667,
+        "p95": 5014
+      },
+      "rows": [
+        {
+          "name": "Pastor",
+          "san": "Qxf7#",
+          "mate": 1,
+          "pv": [
+            "Qxf7#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 19,
+          "ok": true
+        },
+        {
+          "name": "Louco",
+          "san": "Qh4#",
+          "mate": -1,
+          "pv": [
+            "Qh4#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 18,
+          "ok": true
+        },
+        {
+          "name": "Promoção",
+          "san": "f8=Q#",
+          "mate": 1,
+          "pv": [
+            "f8=Q#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 15,
+          "ok": true
+        },
+        {
+          "name": "Mate em 2",
+          "san": "Qb7",
+          "mate": 2,
+          "pv": [
+            "Qb7",
+            "Kg8",
+            "Qg7#"
+          ],
+          "depthDone": 3,
+          "reason": "mate demonstrado",
+          "elapsed": 166,
+          "ok": true
+        },
+        {
+          "name": "Mate em 3",
+          "san": "Kf6",
+          "mate": 3,
+          "pv": [
+            "Kf6",
+            "Kg8",
+            "Qg6+",
+            "Kh8",
+            "Qg7#"
+          ],
+          "depthDone": 5,
+          "reason": "mate demonstrado",
+          "elapsed": 3667,
+          "ok": true
+        },
+        {
+          "name": "Resistência",
+          "san": "Kh8",
+          "mate": 2,
+          "pv": [
+            "Kh8",
+            "Kg6",
+            "Kg8",
+            "Qc8#"
+          ],
+          "depthDone": 4,
+          "reason": "mate demonstrado",
+          "elapsed": 299,
+          "ok": true
+        },
+        {
+          "name": "Evitar sacrifício",
+          "san": "Bc4",
+          "mate": null,
+          "pv": [
+            "Bc4",
+            "g6",
+            "Qf3"
+          ],
+          "depthDone": 3,
+          "reason": "limite de tempo",
+          "elapsed": 5013,
+          "ok": true
+        },
+        {
+          "name": "Inicial",
+          "san": "Nc3",
+          "mate": null,
+          "pv": [
+            "Nc3",
+            "Nc6",
+            "Nf3",
+            "Nf6"
+          ],
+          "depthDone": 4,
+          "reason": "limite de tempo",
+          "elapsed": 5014,
+          "ok": null
+        }
+      ]
+    },
+    {
+      "summary": {
+        "ms": 5000,
+        "motor": "Worker",
+        "depth": 16,
+        "hits": 7,
+        "mates": "2/3/2",
+        "reached": 3,
+        "initial": 3,
+        "median": 3995,
+        "p95": 5034
+      },
+      "rows": [
+        {
+          "name": "Pastor",
+          "san": "Qxf7#",
+          "mate": 1,
+          "pv": [
+            "Qxf7#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 19,
+          "ok": true
+        },
+        {
+          "name": "Louco",
+          "san": "Qh4#",
+          "mate": -1,
+          "pv": [
+            "Qh4#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 18,
+          "ok": true
+        },
+        {
+          "name": "Promoção",
+          "san": "f8=Q#",
+          "mate": 1,
+          "pv": [
+            "f8=Q#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 15,
+          "ok": true
+        },
+        {
+          "name": "Mate em 2",
+          "san": "Qb7",
+          "mate": 2,
+          "pv": [
+            "Qb7",
+            "Kg8",
+            "Qg7#"
+          ],
+          "depthDone": 3,
+          "reason": "mate demonstrado",
+          "elapsed": 164,
+          "ok": true
+        },
+        {
+          "name": "Mate em 3",
+          "san": "Kf6",
+          "mate": 3,
+          "pv": [
+            "Kf6",
+            "Kg8",
+            "Qg6+",
+            "Kh8",
+            "Qg7#"
+          ],
+          "depthDone": 5,
+          "reason": "mate demonstrado",
+          "elapsed": 3995,
+          "ok": true
+        },
+        {
+          "name": "Resistência",
+          "san": "Kh8",
+          "mate": 2,
+          "pv": [
+            "Kh8",
+            "Kg6",
+            "Kg8",
+            "Qc8#"
+          ],
+          "depthDone": 4,
+          "reason": "mate demonstrado",
+          "elapsed": 376,
+          "ok": true
+        },
+        {
+          "name": "Evitar sacrifício",
+          "san": "Bc4",
+          "mate": null,
+          "pv": [
+            "Bc4",
+            "Qf6"
+          ],
+          "depthDone": 2,
+          "reason": "limite de tempo",
+          "elapsed": 5020,
+          "ok": true
+        },
+        {
+          "name": "Inicial",
+          "san": "Nc3",
+          "mate": null,
+          "pv": [
+            "Nc3",
+            "Nc6",
+            "Nf3"
+          ],
+          "depthDone": 3,
+          "reason": "limite de tempo",
+          "elapsed": 5034,
+          "ok": null
+        }
+      ]
+    },
+    {
+      "summary": {
+        "ms": 5000,
+        "motor": "Worker",
+        "depth": 20,
+        "hits": 7,
+        "mates": "2/3/2",
+        "reached": 4,
+        "initial": 4,
+        "median": 3939,
+        "p95": 5015
+      },
+      "rows": [
+        {
+          "name": "Pastor",
+          "san": "Qxf7#",
+          "mate": 1,
+          "pv": [
+            "Qxf7#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 53,
+          "ok": true
+        },
+        {
+          "name": "Louco",
+          "san": "Qh4#",
+          "mate": -1,
+          "pv": [
+            "Qh4#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 52,
+          "ok": true
+        },
+        {
+          "name": "Promoção",
+          "san": "f8=Q#",
+          "mate": 1,
+          "pv": [
+            "f8=Q#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 37,
+          "ok": true
+        },
+        {
+          "name": "Mate em 2",
+          "san": "Qb7",
+          "mate": 2,
+          "pv": [
+            "Qb7",
+            "Kg8",
+            "Qg7#"
+          ],
+          "depthDone": 3,
+          "reason": "mate demonstrado",
+          "elapsed": 346,
+          "ok": true
+        },
+        {
+          "name": "Mate em 3",
+          "san": "Kf6",
+          "mate": 3,
+          "pv": [
+            "Kf6",
+            "Kg8",
+            "Qg6+",
+            "Kh8",
+            "Qg7#"
+          ],
+          "depthDone": 5,
+          "reason": "mate demonstrado",
+          "elapsed": 3939,
+          "ok": true
+        },
+        {
+          "name": "Resistência",
+          "san": "Kh8",
+          "mate": 2,
+          "pv": [
+            "Kh8",
+            "Kg6",
+            "Kg8",
+            "Qc8#"
+          ],
+          "depthDone": 4,
+          "reason": "mate demonstrado",
+          "elapsed": 314,
+          "ok": true
+        },
+        {
+          "name": "Evitar sacrifício",
+          "san": "Bc4",
+          "mate": null,
+          "pv": [
+            "Bc4",
+            "g6",
+            "Qf3"
+          ],
+          "depthDone": 3,
+          "reason": "limite de tempo",
+          "elapsed": 5014,
+          "ok": true
+        },
+        {
+          "name": "Inicial",
+          "san": "Nc3",
+          "mate": null,
+          "pv": [
+            "Nc3",
+            "Nc6",
+            "Nf3",
+            "Nf6"
+          ],
+          "depthDone": 4,
+          "reason": "limite de tempo",
+          "elapsed": 5015,
+          "ok": null
+        }
+      ]
+    },
+    {
+      "summary": {
+        "ms": 5000,
+        "motor": "Worker",
+        "depth": 24,
+        "hits": 7,
+        "mates": "2/3/2",
+        "reached": 4,
+        "initial": 4,
+        "median": 4038,
+        "p95": 5019
+      },
+      "rows": [
+        {
+          "name": "Pastor",
+          "san": "Qxf7#",
+          "mate": 1,
+          "pv": [
+            "Qxf7#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 24,
+          "ok": true
+        },
+        {
+          "name": "Louco",
+          "san": "Qh4#",
+          "mate": -1,
+          "pv": [
+            "Qh4#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 23,
+          "ok": true
+        },
+        {
+          "name": "Promoção",
+          "san": "f8=Q#",
+          "mate": 1,
+          "pv": [
+            "f8=Q#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 17,
+          "ok": true
+        },
+        {
+          "name": "Mate em 2",
+          "san": "Qb7",
+          "mate": 2,
+          "pv": [
+            "Qb7",
+            "Kg8",
+            "Qg7#"
+          ],
+          "depthDone": 3,
+          "reason": "mate demonstrado",
+          "elapsed": 195,
+          "ok": true
+        },
+        {
+          "name": "Mate em 3",
+          "san": "Kf6",
+          "mate": 3,
+          "pv": [
+            "Kf6",
+            "Kg8",
+            "Qg6+",
+            "Kh8",
+            "Qg7#"
+          ],
+          "depthDone": 5,
+          "reason": "mate demonstrado",
+          "elapsed": 4038,
+          "ok": true
+        },
+        {
+          "name": "Resistência",
+          "san": "Kh8",
+          "mate": 2,
+          "pv": [
+            "Kh8",
+            "Kg6",
+            "Kg8",
+            "Qc8#"
+          ],
+          "depthDone": 4,
+          "reason": "mate demonstrado",
+          "elapsed": 349,
+          "ok": true
+        },
+        {
+          "name": "Evitar sacrifício",
+          "san": "Bc4",
+          "mate": null,
+          "pv": [
+            "Bc4",
+            "g6",
+            "Qf3"
+          ],
+          "depthDone": 3,
+          "reason": "limite de tempo",
+          "elapsed": 5014,
+          "ok": true
+        },
+        {
+          "name": "Inicial",
+          "san": "Nc3",
+          "mate": null,
+          "pv": [
+            "Nc3",
+            "Nc6",
+            "Nf3",
+            "Nf6"
+          ],
+          "depthDone": 4,
+          "reason": "limite de tempo",
+          "elapsed": 5019,
+          "ok": null
+        }
+      ]
+    },
+    {
+      "summary": {
+        "ms": 5000,
+        "motor": "Worker",
+        "depth": 30,
+        "hits": 7,
+        "mates": "2/3/2",
+        "reached": 4,
+        "initial": 4,
+        "median": 3831,
+        "p95": 5022
+      },
+      "rows": [
+        {
+          "name": "Pastor",
+          "san": "Qxf7#",
+          "mate": 1,
+          "pv": [
+            "Qxf7#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 28,
+          "ok": true
+        },
+        {
+          "name": "Louco",
+          "san": "Qh4#",
+          "mate": -1,
+          "pv": [
+            "Qh4#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 21,
+          "ok": true
+        },
+        {
+          "name": "Promoção",
+          "san": "f8=Q#",
+          "mate": 1,
+          "pv": [
+            "f8=Q#"
+          ],
+          "depthDone": 0,
+          "reason": "mate em 1",
+          "elapsed": 18,
+          "ok": true
+        },
+        {
+          "name": "Mate em 2",
+          "san": "Qb7",
+          "mate": 2,
+          "pv": [
+            "Qb7",
+            "Kg8",
+            "Qg7#"
+          ],
+          "depthDone": 3,
+          "reason": "mate demonstrado",
+          "elapsed": 187,
+          "ok": true
+        },
+        {
+          "name": "Mate em 3",
+          "san": "Kf6",
+          "mate": 3,
+          "pv": [
+            "Kf6",
+            "Kg8",
+            "Qg6+",
+            "Kh8",
+            "Qg7#"
+          ],
+          "depthDone": 5,
+          "reason": "mate demonstrado",
+          "elapsed": 3831,
+          "ok": true
+        },
+        {
+          "name": "Resistência",
+          "san": "Kh8",
+          "mate": 2,
+          "pv": [
+            "Kh8",
+            "Kg6",
+            "Kg8",
+            "Qc8#"
+          ],
+          "depthDone": 4,
+          "reason": "mate demonstrado",
+          "elapsed": 312,
+          "ok": true
+        },
+        {
+          "name": "Evitar sacrifício",
+          "san": "Bc4",
+          "mate": null,
+          "pv": [
+            "Bc4",
+            "g6",
+            "Qf3"
+          ],
+          "depthDone": 3,
+          "reason": "limite de tempo",
+          "elapsed": 5016,
+          "ok": true
+        },
+        {
+          "name": "Inicial",
+          "san": "Nc3",
+          "mate": null,
+          "pv": [
+            "Nc3",
+            "Nc6",
+            "Nf3",
+            "Nf6"
+          ],
+          "depthDone": 4,
+          "reason": "limite de tempo",
+          "elapsed": 5022,
+          "ok": null
+        }
+      ]
+    }
+  ]
+}

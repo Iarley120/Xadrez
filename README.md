@@ -1,209 +1,74 @@
-# Xadrez Mestre AI — Backend Stockfish (Node.js + Express)
+# Xadrez Mestre AI — assistente manual
 
-Backend que executa o **executável oficial do Stockfish (C++)** via UCI e entrega
-`Top 3` lances + estatísticas para o frontend `Xadrez Mestre AI`.
+Escolha sua cor e registre as jogadas das duas cores. Se escolher pretas, o assistente aguarda o primeiro lance das brancas. Na sua vez, passe o mouse ou toque nas variantes para inspecionar a seta e a sequência. **Aplicar** registra a sugestão principal uma vez. Para escolher outra jogada, use o tabuleiro. A análise nunca joga por você.
 
-> ## ✅ Site no ar (24/7, sem depender do PC)
-> **https://xadrez-mestre-ai.onrender.com**
->
-> Deploy no **Render** (plano Free, sem cartão) com frontend + API + Stockfish 19
-> no mesmo serviço. Um **keep-alive automático** (GitHub Actions, a cada 5 min)
-> impede o plano grátis de dormir. Abra a URL no PC ou no celular.
+## Iniciar localmente
 
-> **Localmente o Stockfish 19 já está em `stockfish/stockfish.exe`.** Basta rodar
-> `npm start`. As instruções de download abaixo servem para reinstalar/atualizar.
+Use Node.js com npm (recomendado: Node 22 ou superior) e abra a pasta do projeto no terminal.
 
-```
-Xadrez/
-├─ server.js                 <- backend Express + Stockfish (UCI)
-├─ package.json
-├─ stockfish/                <- COLOQUE O EXECUTÁVEL AQUI
-│  └─ stockfish.exe
-├─ sincroniza_o_limpa_do_stockfish_em_runstockfishsearch.html   <- frontend
-└─ README.md
-```
-
-A interface é servida pelo próprio backend em `http://127.0.0.1:3000/`, então
-não há problema de `file://` nem de CORS.
-
----
-
-## 1. Instalar dependências
-
-No terminal, dentro da pasta `Xadrez`:
+**Windows — PowerShell**
 
 ```powershell
-npm install
+npm.cmd ci
+npm.cmd start
 ```
 
-Isso instala `express`, `cors` e `chess.js` (usado para converter UCI → SAN).
+O executável da distribuição local fica em `stockfish\stockfish.exe`. Alternativa: abra `INICIAR-TUDO.bat` e depois `ABRIR-SITE.bat`. Os atalhos usam o servidor local. O túnel público antigo só é ativado se você passar `tunel` ao primeiro script.
 
-## 2. Baixar o Stockfish oficial e colocar na pasta
+**Linux x86-64**
 
-1. Acesse: <https://stockfishchess.org/download/> ou as releases oficiais
-   <https://github.com/official-stockfish/Stockfish/releases>.
-2. Baixe a versão para **Windows x86-64** (prefira `avx2`; se o PC for antigo,
-   use `x86-64` / `sse41-popcnt`).
-3. Extraia o `.zip` e **renomeie o executável para `stockfish.exe`**.
-4. Coloque em:
-
-```
-C:\Users\iarle\Downloads\Xadrez\stockfish\stockfish.exe
-```
-
-> Alternativa: aponte para qualquer caminho com a variável de ambiente
-> `STOCKFISH_PATH` (ex.: `set STOCKFISH_PATH=C:\caminho\stockfish.exe`).
->
-> Opcional: coloque o arquivo de rede neural `nn-*.nnue` na mesma pasta do
-> executável. O Stockfish 16+ já vem com NNUE embutido; versões antigas
-> procuram o `.nnue` ao lado do binário.
-
-## 3. Rodar
-
-```powershell
+```bash
+npm ci
+bash scripts/install-stockfish.sh
 npm start
 ```
 
-Saída esperada:
+O instalador usa `curl`, `tar` e utilitários GNU. Outra opção é definir `STOCKFISH_PATH` com o caminho de um [Stockfish oficial](https://stockfishchess.org/download/). No Git, o binário é ignorado. Variáveis opcionais: `STOCKFISH_THREADS` (2), `STOCKFISH_HASH` (128 MB), `PORT` (3000) e `HOST` (127.0.0.1 localmente; 0.0.0.0 com `PORT` explícita).
 
-```
-============================================================
-  XADREZ MESTRE AI — BACKEND STOCKFISH
-============================================================
-  Binário : C:\Users\iarle\Downloads\Xadrez\stockfish\stockfish.exe
-  MultiPV : 3
-  Threads : 2
-  Hash    : 128 MB
-  Site    : http://127.0.0.1:3000/
-============================================================
-[stockfish] pronto: Stockfish 17.1 ...
-[http] servidor ouvindo em http://127.0.0.1:3000
-```
+Abra **http://127.0.0.1:3000/** e consulte [o estado do motor](http://127.0.0.1:3000/api/status). Use HTTP, pois o HTML, `play.js`, `worker.js`, `rules.js`, `style.css` e `chess.js` são servidos pelo Express. O servidor e o navegador usam a mesma instalação de chess.js 0.10.3. Fontes, ícones e peças SVG podem usar internet; as peças têm alternativa Unicode.
 
-Abra **<http://127.0.0.1:3000/>** e selecione **Motor → Stockfish** no topo.
-O badge deve mostrar `STOCKFISH`.
+## Ajustes e limites
 
-### Variáveis de ambiente opcionais
+- Prof. Máx. é o teto de busca em meios-lances: 4, 6, **8**, 12, 16, 20, 24 ou 30. Tempo: 1, **3**, 5, 10, 15 ou 30 segundos. Os valores em negrito são os padrões. Os controles são independentes.
+- `Prof. 14/24` significa que o motor concluiu 14 dos 24 níveis solicitados. O limite pode encerrar a busca antes. O tempo total inclui comunicação e preparação; pode ultrapassar o orçamento de busca. Um atalho legal, como mate em um, usa profundidade 0.
+- O Stockfish usa MultiPV 3 quando há três ou mais alternativas. O Worker JavaScript costuma concluir menos níveis no mesmo prazo. Se o Stockfish falhar, o assistente avisa e tenta o Worker com o tempo restante. Sem resultado, use **Retomar**. **Parar** cancela a análise e permite continuar movendo manualmente.
+- As avaliações são das brancas. `+M2` indica mate das brancas em dois; `-M2`, das pretas. A linha exibida é uma previsão. Outros lances do adversário podem exigir uma nova sequência.
+- O histórico permite detectar repetições desde o início ou desde a última importação de FEN. Uma FEN isolada não recupera o histórico anterior. O assistente encerra automaticamente ao detectar repetição tripla ou 50 lances, conforme chess.js.
 
-| Variável            | Padrão      | Descrição                                  |
-|---------------------|-------------|--------------------------------------------|
-| `PORT`              | `3000`      | Porta HTTP                                 |
-| `HOST`              | `127.0.0.1` local / `0.0.0.0` em nuvem | Interface de rede             |
-| `STOCKFISH_PATH`    | auto        | Caminho do executável                      |
-| `STOCKFISH_THREADS` | `2`         | Threads do motor                           |
-| `STOCKFISH_HASH`    | `128`       | Hash (MB)                                  |
+## Testes e medições
 
-```powershell
-$env:PORT=3001; $env:STOCKFISH_THREADS=4; npm start
+É preciso ter o Stockfish e o Google Chrome instalados. Para outro Chromium compatível, configure `CHROME_PATH` com o caminho do executável. Após `npm ci`, execute no Windows com `npm.cmd` ou no Linux com `npm`:
+
+```bash
+npm test
+npm run benchmark
 ```
 
----
+Os comandos iniciam servidores de teste locais em portas livres e os encerram ao terminar. O benchmark pode levar vários minutos; sobrescreve `benchmark.json`. Veja [RELATORIO.md](RELATORIO.md) para posições, critérios, resultados e limitações. `npm run css` recompila os estilos locais depois de alterações nas classes do HTML.
 
 ## API
 
-### `POST /api/analisar`
-
-```json
-{ "fen": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1",
-  "tempoMs": 3000,
-  "profundidade": 8 }
-```
-
-Resposta:
+`POST /api/analisar` aceita JSON. Exemplo com histórico:
 
 ```json
 {
-  "ok": true,
-  "motor": "Stockfish 17.1",
-  "top3": [
-    {
-      "rank": 1,
-      "uci": "c7c5",
-      "san": "c5",
-      "from": "c7", "to": "c5", "promotion": null,
-      "piece": "p", "captured": null,
-      "scoreCp": 28, "mate": null,
-      "scoreTexto": "+0.28",
-      "pv": ["c7c5", "g1f3", "d7d6"],
-      "pvSan": ["c5", "Nf3", "d6"]
-    }
-  ],
-  "melhorLance": { "uci": "c7c5", "san": "c5", "from": "c7", "to": "c5", "scoreTexto": "+0.28" },
-  "estatisticas": {
-    "profundidade": 8,
-    "seldepth": 21,
-    "nos": 145233,
-    "nosPorSegundo": 1200000,
-    "tempoGasto": 121
-  },
-  "parado": false
+  "session":"aba-1", "gameId":"partida-1", "search":1,
+  "initialFen":"rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+  "moves":["e2e4"],
+  "fen":"rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1",
+  "tempoMs":3000, "profundidade":8
 }
 ```
 
-- Scores são sempre da **perspectiva das Brancas**.
-- `mate` positivo = Brancas dão mate; negativo = Pretas.
-- `scoreTexto` já vem formatado (`+0.35`, `#3`, `-#3`).
+Para uma posição avulsa basta `fen`. O servidor reconstrói até 1.024 meios-lances UCI e rejeita divergências. Retorna `top3`, `melhorLance`, `motor` e `estatisticas`. `mateUci` é relativo ao lado a jogar, enquanto `mate` e `scoreCp` são relativos às brancas.
 
-### `POST /api/parar`
+`POST /api/parar` usa `session`, `gameId` e `search`. `POST /api/nova-partida` cancela apenas pedidos da partida identificada por `session` e `gameId`. Cada aba cria identificadores aleatórios. A fila FIFO comporta até 12 pedidos contando o ativo. O processo é reutilizado, com sincronização UCI entre buscas. Os identificadores separam análises; não são autenticação.
 
-Envia `stop` ao Stockfish e esvazia a fila. Resposta:
+Para verificar o contêiner Linux localmente:
 
-```json
-{ "ok": true, "parado": true, "cancelados": 0, "analisando": true }
+```bash
+docker build -t xadrez-local .
+docker run --rm -p 127.0.0.1:8080:8080 xadrez-local
 ```
 
-### `POST /api/nova-partida`
-
-Envia `ucinewgame` + `isready` ao motor. Chamado pelo botão **Nova Partida**
-e ao importar FEN.
-
-### `GET /api/status`
-
-```json
-{
-  "ok": true,
-  "pronto": true,
-  "analisando": false,
-  "fila": 0,
-  "motor": "Stockfish 17.1",
-  "binario": "C:\\...\\stockfish\\stockfish.exe",
-  "multipv": 3,
-  "threads": 2,
-  "erro": null
-}
-```
-
----
-
-## Como a fila funciona
-
-1. Cada `POST /api/analisar` entra numa fila (`AnalysisQueue`).
-2. Só uma análise roda por vez no processo do Stockfish.
-3. Um pedido novo **preempta** o anterior (envia `stop` e limpa a fila), para
-   que o lance mais recente do tabuleiro nunca fique esperando uma análise
-   antiga de 30 s.
-4. `POST /api/parar` interrompe imediatamente (botão **Parar**).
-5. O parser escuta `info ... multipv N ... score (cp|mate) ... nodes ... nps ...
-   time ... pv ...` e responde no `bestmove`.
-
----
-
-## Solução de problemas
-
-| Sintoma | Causa / solução |
-|---|---|
-| Badge não vira `STOCKFISH` | Backend não está rodando ou binário ausente. Verifique `http://127.0.0.1:3000/api/status`. |
-| `503 Stockfish indisponível` | Coloque `stockfish.exe` em `./stockfish/` ou defina `STOCKFISH_PATH`. |
-| `EADDRINUSE` | Porta ocupada: `set PORT=3001 && npm start`. |
-| Análise lenta | Aumente `STOCKFISH_THREADS` (ex.: 4/8) ou use binário `avx2`. |
-| Windows bloqueia o `.exe` | Propriedades → Desbloquear, ou `Unblock-File .\stockfish\stockfish.exe`. |
-| Antivírus reclama | Binários oficiais do GitHub às vezes são sinalizados; baixe só do repositório oficial. |
-| Quero usar sem backend | Selecione **Motor Próprio**; o fallback local continua funcionando. |
-
----
-
-## Deploy 24/7 (sem depender do PC)
-
-Este projeto já inclui `Dockerfile`, `render.yaml` e `scripts/install-stockfish.sh`
-para rodar na nuvem com **frontend + API + Stockfish no mesmo serviço**.
-Passo a passo completo em **[`DEPLOY.md`](./DEPLOY.md)** (Render, Docker, Railway, Fly.io).
+Abra http://127.0.0.1:8080/api/status e confira `pronto`. O Dockerfile e o Render usam o CSS já compilado e instalam apenas dependências de produção.

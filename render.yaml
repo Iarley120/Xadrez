@@ -16,7 +16,7 @@ services:
     region: virginia
     branch: main
     autoDeploy: true
-    buildCommand: npm ci && bash scripts/install-stockfish.sh
+    buildCommand: npm ci --omit=dev && bash scripts/install-stockfish.sh
     startCommand: node server.js
     healthCheckPath: /api/status
     envVars:
